@@ -24,3 +24,9 @@ pnpm-debug.log*
 .idea/
 .plans/
 
+
+# local screenshots from the ronda-verify skill
+.claude/capturas/
+
+# local state of the hallmark design skill
+.hallmark/
