@@ -71,6 +71,13 @@ const t = messages[lang];
                 placeholder={t.personPlaceholder} />
             </li>
           </ul>
+          <template id="person-template">
+            <li class="person">
+              <button type="button" class="person-name"></button>
+              <button type="button" class="person-away"><Fragment set:html={ICONS.away} /></button>
+              <button type="button" class="person-x">×</button>
+            </li>
+          </template>
           <p id="names-hint" class="hint">{t.peopleHint}</p>
           <p id="saved" class="saved">{t.savedHere}</p>
         </div>
@@ -182,6 +189,17 @@ const t = messages[lang];
           <button type="button" id="turns-unfloat" class="btn btn-ghost btn-small">{t.floatBack}</button>
         </div>
         <ul id="tiles" class="tiles" role="list"></ul>
+        <template id="tile-template">
+          <li class="tile">
+            <button type="button" class="tile-main">
+              <span class="ring" aria-hidden="true"></span>
+              <span class="tile-name"></span>
+              <span class="tile-state"></span>
+              <span class="tile-time"></span>
+            </button>
+            <button type="button" class="tile-away"><Fragment set:html={ICONS.away} /></button>
+          </li>
+        </template>
         <div class="actions turns-end">
           <button type="button" id="turns-finish" class="btn btn-ghost btn-small">{t.turnsFinish}</button>
           <button type="button" id="turns-discard" class="btn btn-text btn-small">{t.turnsDiscard}</button>
@@ -273,10 +291,17 @@ const t = messages[lang];
       </form>
     </dialog>
 
-    <script>
-      import '../scripts/theme';
-      import '../scripts/app';
-      import '../scripts/pwa';
-    </script>
+    {/* One entry per language, so the browser gets only its own text. */}
+    {
+      lang === 'es' ? (
+        <script>
+          import '../scripts/home-es';
+        </script>
+      ) : (
+        <script>
+          import '../scripts/home-en';
+        </script>
+      )
+    }
   </Fragment>
 </Base>

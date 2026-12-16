@@ -15,7 +15,8 @@ src/
   components/Home.astro  The app page; takes the language as a prop
   components/Docs.astro  The help page; its text is in components/docs/DocsEs.astro and DocsEn.astro
   components/Icon.astro  An app icon inside running text (help page)
-  i18n/messages.ts       All text, es and en (en is typed as `typeof es`, so a missing key fails the build)
+  i18n/es.ts, en.ts      All text, one file per language (en is typed as `Messages`, so a missing key fails the build)
+  i18n/messages.ts       Both languages for the pages at build time; the browser gets only its own (see scripts/home-*.ts)
   lib/                   Pure logic: no DOM, no storage, no clock of its own
     draw.ts              Parse, validate, shuffle and distribute names into groups
     lists.ts             Saved lists and their people; validates and migrates stored data
@@ -24,8 +25,12 @@ src/
     backup.ts            Backup file format, validation and import rules
     icons.ts             The SVG icons, shared by the scripts, the page markup and the help page
   scripts/               Browser code: reads the clock, touches the DOM and storage
-    app.ts               Lists, badges, the draw; hands what turns need to turns.ts
+    home-es.ts, home-en.ts  Entry of each app page: imports one language and calls app.ts `start()`
+    dom.ts               `$` (element by id) and `t` (the page's text, set by `start()` before anything reads it)
+    app.ts               Lists, tabs, the draw; owns the store and hands what the others need
+    people-editor.ts     The people box: badges around the input (add, paste, edit, remove, absent)
     turns.ts             Turns UI, 250 ms tick, tab title, hooks the floating window and the wake lock
+    tiles.ts             The day's rows: built from a <template>, rebuilt only when people, order or names change
     float.ts             Moves the "speaking now" card into a Picture-in-Picture window
     ranking.ts           Podium, table, history, minimum days, reset, share
     share-image.ts       Draws the ranking as a 4:5 PNG on a canvas

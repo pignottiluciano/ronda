@@ -1,6 +1,6 @@
 // Ranking UI: podium, table, history and settings for one list. The maths lives in src/lib/turns.ts;
 // turns.ts owns the stored data and hands it over through `RankingHost`.
-import { messages } from '../i18n/messages';
+import { $, t } from './dom';
 import type { SavedList } from '../lib/lists';
 import { MAX_MIN_DAYS, PODIUM_MIN_DAYS, rankPercents, ranking, removeSession, resetSessions, setMinDays, type ListTurns, type Ranking, type Session } from '../lib/turns';
 import { confirmAction } from './confirm';
@@ -14,9 +14,7 @@ export interface RankingHost {
   say(message: string): void;
 }
 
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const lang = document.documentElement.lang === 'en' ? 'en' : 'es';
-const t = messages[lang];
 const dayFormat = new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', month: 'short' });
 const timeFormat = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' });
 

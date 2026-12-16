@@ -1,5 +1,5 @@
 // Backup UI: export everything to a JSON file, import one back. The format and the merge rules live in src/lib/backup.ts.
-import { messages } from '../i18n/messages';
+import { t } from './dom';
 import { applyImport, createBackup, MAX_BACKUP_BYTES, parseBackup, planImport, type BackupError } from '../lib/backup';
 import { confirmAction } from './confirm';
 import { notify } from './notify';
@@ -8,14 +8,10 @@ import { readStore, readTurns, writeStore, writeTurns } from './storage';
 
 export const NOTICE_KEY = 'ronda.notice'; // shown once after the page reloads with the imported data
 
-const t = messages[document.documentElement.lang === 'en' ? 'en' : 'es'];
 const fileInput = document.getElementById('backup-file') as HTMLInputElement;
-const errors: Record<BackupError, string> = {
-  json: t.backupErrorJson,
-  format: t.backupErrorFormat,
-  version: t.backupErrorVersion,
-  size: t.backupErrorSize,
-};
+// A function, not a table: `t` is set when the page starts, after this module loads.
+const errorText = (error: BackupError) =>
+  ({ json: t.backupErrorJson, format: t.backupErrorFormat, version: t.backupErrorVersion, size: t.backupErrorSize })[error];
 
 // App state is saved on every change, so what is stored is what is on screen.
 function current() {
@@ -45,7 +41,7 @@ fileInput.addEventListener('change', async () => {
     return notify(t.backupErrorRead);
   }
   const parsed = parseBackup(text);
-  if (!parsed.ok) return notify(errors[parsed.error]);
+  if (!parsed.ok) return notify(errorText(parsed.error));
 
   const { store, turns } = current();
   const plan = planImport(store, turns, parsed.backup);

@@ -1,11 +1,10 @@
 // "Fila de hoy": the list in speaking order, editable before a day starts. Rows move with a drag handle or the up/down
 // buttons, and the away toggle is the same as the badge one. This module only draws and reports; app.ts owns the order and
 // turns.ts owns the absences and the announcements.
-import { messages } from '../i18n/messages';
+import { t } from './dom';
 import { ICONS } from '../lib/icons';
 import type { Person } from '../lib/lists';
 
-const t = messages[document.documentElement.lang === 'en' ? 'en' : 'es'];
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 type Act = 'away' | 'up' | 'down';

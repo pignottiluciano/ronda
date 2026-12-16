@@ -8,12 +8,13 @@ Read before working: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (code layout, 
 
 - `npm start`: dev server on port 4710 (also `.claude/launch.json` → preview `ronda`).
 - `npm test`: unit tests for `src/lib` (`tests/*.test.mjs`).
-- `npm run build`: production build. Run it before saying a change is done.
+- `npm run check`: type-check (`astro check`, also `.astro` files).
+- `npm run build`: production build. Run it and `npm run check` before saying a change is done.
 
 ## Rules
 
 - `src/lib/` is pure logic (no DOM, storage or clock of its own) and has tests. `src/scripts/` only wires the DOM to it. New logic goes in `lib` with a test.
-- Every user-facing string lives in `src/i18n/messages.ts`, in **es and en** (`en` is typed as `typeof es`, so a missing key fails the build).
+- Every user-facing string lives in `src/i18n/es.ts` and `en.ts` (`en` is typed as `Messages`, so a missing key fails the build). Scripts read the text through `t` from `src/scripts/dom.ts`, which is set when the page starts: never read `t` at the top level of a module.
 - No new runtime dependencies. HTML and CSS before JavaScript; no UI frameworks.
 - Mobile first: check 375px and 1280px.
 - Accessible: real buttons and labels, visible focus, `prefers-reduced-motion`.
