@@ -12,7 +12,8 @@ src/
   pages/documentation.astro  Help page in Spanish (/documentation/); pages/en/documentation.astro is the English one
   pages/sw.js.ts         Serves the service worker as /sw.js, stamped with a build version
   layouts/Base.astro     Shared shell: head (theme and language before paint, SEO) and header, given each page's path in both languages
-  components/Home.astro  The app page; takes the language as a prop
+  components/Home.astro  The app page; takes the language as a prop and puts the panels together
+  components/home/       One component per panel: ListPanel, DrawResults, TurnsPanel, RankingPanel, DataSection, Dialogs
   components/Docs.astro  The help page; its text is in components/docs/DocsEs.astro and DocsEn.astro
   components/Icon.astro  An app icon inside running text (help page)
   i18n/es.ts, en.ts      All text, one file per language (en is typed as `Messages`, so a missing key fails the build)
@@ -39,7 +40,8 @@ src/
     storage.ts           Safe reads and writes of localStorage (also migrates the old single list)
     theme.ts, confirm.ts, notify.ts, wakelock.ts, pwa.ts
   sw/worker.js           Service worker source
-  styles/global.css      Tokens and styles
+  styles/global.css      Imports every style file in cascade order (keep it): base, panel, draw, turns, ranking, docs; then motion
+  styles/*.css           One file per area; base.css holds the tokens
 tests/                   node:test for everything in src/lib
 ```
 

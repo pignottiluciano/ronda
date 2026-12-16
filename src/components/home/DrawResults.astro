@@ -1,0 +1,29 @@
+---
+// The draw result: empty until the first draw, then the order or the groups.
+import type { Messages } from '../../i18n/messages';
+
+interface Props {
+  t: Messages;
+}
+const { t } = Astro.props;
+---
+
+<section id="results" class="results" aria-labelledby="results-title">
+  <div class="results-head">
+    <h2 id="results-title">{t.results}</h2>
+    <div id="result-actions" class="result-actions" hidden>
+      <button type="button" id="again" class="btn btn-ghost">{t.again}</button>
+      <button type="button" id="share" class="btn btn-ghost">{t.share}</button>
+    </div>
+  </div>
+  <div id="output" class="output">
+    <div class="empty">
+      <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+        <circle cx="16" cy="5" r="3.2" /><circle cx="25.5" cy="10.5" r="3.2" /><circle cx="25.5" cy="21.5" r="3.2" />
+        <circle cx="16" cy="27" r="3.2" /><circle cx="6.5" cy="21.5" r="3.2" /><circle cx="6.5" cy="10.5" r="3.2" />
+      </svg>
+      <p>{t.empty}</p>
+    </div>
+  </div>
+  <p id="status" class="status"></p>
+</section>

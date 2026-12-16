@@ -1,6 +1,6 @@
 # Design - Ronda
 
-Source of truth for tokens is `src/styles/global.css`. This file records the decisions behind them and
+Source of truth for tokens is `src/styles/base.css` (imported by `global.css`). This file records the decisions behind them and
 the rules for the turns and ranking feature. Mocks: `docs/turnos.html` (proposals A, B, C; chosen: A with B's turns and podium) and `docs/inicio-y-paletas.html`
 (turn order control and dark palettes; chosen: B, the per-list "Order" control, with palette 2, "Noche tinta") and
 `docs/ordenar.html` (reordering the list; chosen: C, the editable line in the turns setup, plus an away toggle per row) and

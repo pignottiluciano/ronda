@@ -1,0 +1,31 @@
+---
+// The modal dialogs: delete a list, and the shared confirmation (confirm.ts fills it).
+import type { Messages } from '../../i18n/messages';
+
+interface Props {
+  t: Messages;
+}
+const { t } = Astro.props;
+---
+
+<dialog id="delete-dialog" class="dialog" aria-labelledby="delete-title">
+  <form method="dialog">
+    <h2 id="delete-title"></h2>
+    <p>{t.deleteBody}</p>
+    <div class="dialog-actions">
+      <button value="cancel" class="btn btn-ghost">{t.cancel}</button>
+      <button value="delete" class="btn btn-danger">{t.confirmDelete}</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-body"></p>
+    <div class="dialog-actions">
+      <button value="cancel" class="btn btn-ghost">{t.cancel}</button>
+      <button id="confirm-ok" value="ok" class="btn btn-danger"></button>
+    </div>
+  </form>
+</dialog>

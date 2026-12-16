@@ -1,0 +1,56 @@
+---
+// Ranking: podium, table, people with few days, history and its settings.
+import type { Messages } from '../../i18n/messages';
+
+interface Props {
+  t: Messages;
+}
+const { t } = Astro.props;
+---
+
+<section id="ranking" class="ranking ranking-only" aria-labelledby="ranking-title">
+  <div class="results-head">
+    <h2 id="ranking-title">{t.rankTitle}</h2>
+    <div class="result-actions">
+      <button type="button" id="rank-copy" class="btn btn-ghost" hidden>{t.rankCopy}</button>
+      <button type="button" id="rank-download" class="btn btn-ghost" hidden>{t.rankDownload}</button>
+      <button type="button" id="rank-share" class="btn btn-ghost" hidden>{t.rankShare}</button>
+    </div>
+  </div>
+  <p id="rank-empty" class="hint">{t.rankEmpty}</p>
+  <div id="rank-body" class="rank-body" hidden>
+    <p id="rank-meta" class="count"></p>
+    <p class="hint">{t.rankHow}</p>
+    <div id="podium" class="podium" aria-hidden="true"></div>
+    <p id="rank-early" class="callout" hidden></p>
+    <p id="rank-none" class="hint" hidden>{t.rankNoRows}</p>
+    <div id="rank-scroll" class="rank-scroll" role="region" tabindex="0" aria-label={t.rankTableLabel}>
+    <table id="rank-table" class="rank-table">
+      <caption class="sr-only">{t.rankTableLabel}</caption>
+      <thead>
+        <tr><th scope="col">{t.rankColPos}</th><th scope="col">{t.rankColPerson}</th><th scope="col">{t.rankColAvg}</th><th scope="col">{t.rankColDays}</th></tr>
+      </thead>
+      <tbody id="rank-rows"></tbody>
+    </table>
+    </div>
+    <div id="rank-few" class="rank-few" hidden>
+      <h3>{t.rankFewTitle}</h3>
+      <p id="rank-few-hint" class="hint"></p>
+      <ul id="rank-few-list" class="few"></ul>
+    </div>
+    <div id="rank-history" class="rank-history">
+      <div class="history-head">
+        <h3>{t.rankHistory}</h3>
+        <button type="button" id="history-edit" class="btn btn-small btn-ghost" aria-pressed="false">{t.peopleEdit}</button>
+      </div>
+      <ul id="history" class="history"></ul>
+    </div>
+  </div>
+  <div class="rank-settings">
+    <label class="budget-custom" for="min-days">
+      {t.rankMinLabel}
+      <input id="min-days" type="number" inputmode="numeric" min="1" max="99" step="1" />
+    </label>
+    <button type="button" id="rank-reset" class="btn btn-ghost" hidden>{t.rankReset}</button>
+  </div>
+</section>

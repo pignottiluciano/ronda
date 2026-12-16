@@ -1,0 +1,19 @@
+---
+// Backup: export and import every list.
+import type { Messages } from '../../i18n/messages';
+
+interface Props {
+  t: Messages;
+}
+const { t } = Astro.props;
+---
+
+<section class="data" aria-labelledby="data-title">
+  <h2 id="data-title">{t.backupTitle}</h2>
+  <p class="hint">{t.backupHint}</p>
+  <div class="actions">
+    <button type="button" id="backup-export" class="btn btn-ghost">{t.backupExport}</button>
+    <button type="button" id="backup-import" class="btn btn-ghost">{t.backupImport}</button>
+    <input id="backup-file" type="file" accept="application/json,.json" hidden />
+  </div>
+</section>
