@@ -6,6 +6,9 @@ Notable changes to Ronda. Versions follow semver; dates are when the release rea
 
 ### Changed
 - **A drawn order stays secret.** After **Draw the order**, today's order is folded so nobody sees who opens or who follows; open it to review or move people. **Draw again** folds it again. The start button reads just "Start turns", the tiles follow the list instead of the line, nobody is marked as next, and **Next** does not name who is up. The floating window never names who is next, whatever the order, since it is what gets shown around.
+- **Meeting mode takes less room.** During a day, on a phone, the list tabs, name and modes step aside and the speaker clock stays pinned at the top, so the clock and the turns fit on one screen. They come back when the day is finished or discarded. On a desktop the people box folds to one line and the clock is bigger.
+- **Ranking on a phone** folds the people box to one line, so the ranking is on the first screen.
+- **Undo message at the top** during a day, so it no longer covers the speaker's row.
 
 ## 0.2.0 — 2026-11-22
 
