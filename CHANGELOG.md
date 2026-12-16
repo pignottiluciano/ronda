@@ -10,6 +10,9 @@ Notable changes to Ronda. Versions follow semver; dates are when the release rea
 - **Ranking on a phone** folds the people box to one line, so the ranking is on the first screen.
 - **Undo message at the top** during a day, so it no longer covers the speaker's row.
 
+### Fixed
+- **Offline again.** The service worker cached only the scripts a page names, so the chunks those scripts import were missing and the app did not start without a connection. It now also caches what each script imports.
+
 ## 0.2.0 — 2026-11-22
 
 ### Added

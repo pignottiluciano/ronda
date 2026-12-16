@@ -14,6 +14,14 @@ self.addEventListener('install', (event) => {
         await cache.put(page, response.clone());
         for (const [url] of (await response.text()).matchAll(/\/_astro\/[^"'\s)]+/g)) urls.add(url);
       }
+      // A page names only its entry script; the chunks that script imports ("./x.js", static or lazy) are found by
+      // reading the scripts themselves. `urls` grows while it is walked, so imports of imports are found too.
+      for (const url of urls) {
+        if (!url.startsWith('/_astro/') || !url.endsWith('.js')) continue;
+        const response = await fetch(url, { cache: 'reload' });
+        if (!response.ok) throw new Error(`Could not fetch ${url}`);
+        for (const [, name] of (await response.text()).matchAll(/["']\.\/([\w.-]+\.js)["']/g)) urls.add(`/_astro/${name}`);
+      }
       await cache.addAll([...urls]);
       await self.skipWaiting();
     })(),

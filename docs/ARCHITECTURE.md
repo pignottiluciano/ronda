@@ -139,7 +139,7 @@ When the format changes, raise `BACKUP_VERSION` and keep reading the old one.
 
 `src/sw/worker.js` is served as `/sw.js` by `src/pages/sw.js.ts`, which stamps a version into the cache name on every build so the old cache is dropped.
 
-- On install it fetches `/`, `/en/`, `/documentation/` and `/en/documentation/`, reads the `/_astro/…` assets they link and caches all of it.
+- On install it fetches `/`, `/en/`, `/documentation/` and `/en/documentation/`, reads the `/_astro/…` assets they link, then reads those scripts for the chunks they import (`./x.js`), and caches all of it. A page links only its entry script, so without that second step the shared chunks would be missing offline.
 - Navigations go network first, so a new deploy shows up right away; the cached page is the offline fallback.
 - It is registered **only in production builds** (`import.meta.env.PROD`), so in dev a cache never hides your changes.
 
