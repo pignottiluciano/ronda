@@ -1,9 +1,8 @@
 // Turns UI. State transitions live in src/lib/turns.ts; this file reads the clock and updates the DOM.
 // app.ts owns the lists and hands this module what it needs through `TurnsHost`.
-import { messages } from '../i18n/messages';
+import { $, t } from './dom';
 import { formatClock, formatRemaining } from '../lib/clock';
 import { shuffle } from '../lib/draw';
-import { ICONS } from '../lib/icons';
 import type { SavedList } from '../lib/lists';
 import {
   BUDGET_PRESETS, MAX_BUDGET_MINUTES, cancelSession, draftOrder, drawDraft, emptyTurns, finish, handOver, isValidBudgetMinutes, moveDraft,
@@ -12,8 +11,9 @@ import {
 import { confirmAction } from './confirm';
 import { createFloat, floatSupported } from './float';
 import { createQueueEditor } from './queue-editor';
-import { initRanking } from './ranking';
+import type { RankingView } from './ranking';
 import { readTurns, writeTurns } from './storage';
+import { createTiles, type TileState } from './tiles';
 import { holdScreen, releaseScreen } from './wakelock';
 
 export interface TurnsHost {
@@ -32,8 +32,6 @@ type Mode = 'draw' | 'turns' | 'ranking';
 /** Share of the budget after which the clock and the bar turn amber: the last 20% is the time to wrap up. */
 const LATE_SHARE = 0.8;
 
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const t = messages[document.documentElement.lang === 'en' ? 'en' : 'es'];
 
 // Before the general timer was replaced by turns, it kept its state here.
 try {
@@ -56,6 +54,7 @@ export function initTurns(host: TurnsHost) {
   const orderField = $<HTMLFieldSetElement>('turn-order');
   const orderHint = $('order-hint');
   const queueBox = $('queue');
+  const queueFold = queueBox.querySelector('details')!;
   const queueCount = $('queue-count');
   const queueTitle = $('queue-title');
   const now = $('now');
@@ -67,7 +66,7 @@ export function initTurns(host: TurnsHost) {
   const pauseButton = $<HTMLButtonElement>('turns-pause');
   const nextButton = $<HTMLButtonElement>('turns-next');
   const nextLabel = $('turns-next-label');
-  const tiles = $('tiles');
+  const tiles = createTiles();
   const announce = $('turns-announce');
   const pageTitle = document.title;
   const floatButton = $<HTMLButtonElement>('turns-float');
@@ -145,7 +144,10 @@ export function initTurns(host: TurnsHost) {
     onToggleAway: (id) => toggleAbsent(id),
   });
 
-  const rankingView = initRanking({ list: host.list, turns, update, say: host.say });
+  // Ranking, and the image it draws, load the first time the mode opens: most visits never get there.
+  let rankingView: Promise<RankingView> | undefined;
+  const renderRanking = () =>
+    (rankingView ??= import('./ranking').then(({ initRanking }) => initRanking({ list: host.list, turns, update, say: host.say }))).then((view) => view.render());
 
   // ---- Rendering ----
 
@@ -170,6 +172,12 @@ export function initTurns(host: TurnsHost) {
     custom.value = (BUDGET_PRESETS as readonly number[]).includes(minutes) ? '' : String(minutes);
     for (const radio of orderField.querySelectorAll<HTMLInputElement>('input')) radio.checked = radio.value === current.order;
     const review = reviewing(current);
+    // The drawn order stays folded, so nobody sees who opens or who follows. The list order is not a secret: open.
+    const view = `${listId()}:${review}`;
+    if (queueBox.dataset.view !== view) {
+      queueBox.dataset.view = view;
+      queueFold.open = !review;
+    }
     orderHint.textContent = current.order === 'list' ? t.queueHint : review ? t.queueHintDraft : t.turnsHintDraw;
     queueBox.hidden = current.order !== 'list' && !review;
     queueTitle.textContent = review ? t.queueTitleDraft : t.queueTitle;
@@ -178,8 +186,7 @@ export function initTurns(host: TurnsHost) {
       queueCount.textContent = t.queuePresent(ids().filter((id) => !away.has(id)).length);
       const people = linePeople();
       queueEditor.render(people, away);
-      const first = people.find((p) => !away.has(p.id));
-      startButton.textContent = review ? t.turnsBegin(first?.name ?? '') : t.turnsStart;
+      startButton.textContent = t.turnsStart;
     } else startButton.textContent = current.order === 'draw' ? t.turnsDraw : t.turnsStart;
     redrawButton.hidden = !review;
     const saved = current.sessions.length;
@@ -187,56 +194,13 @@ export function initTurns(host: TurnsHost) {
     days.textContent = saved === 0 ? '' : t.turnsDays(saved);
   }
 
-  interface TileParts {
-    li: HTMLElement;
-    main: HTMLButtonElement;
-    time: HTMLElement;
-    state: HTMLElement;
-    ring: HTMLElement;
-    away: HTMLButtonElement;
-  }
-  let parts = new Map<string, TileParts>();
-
-  function buildTile(id: string, name: string): TileParts {
-    const li = document.createElement('li');
-    li.className = 'tile';
-    li.dataset.id = id;
-    const main = document.createElement('button');
-    main.type = 'button';
-    main.className = 'tile-main';
-    const ring = document.createElement('span');
-    ring.className = 'ring';
-    ring.setAttribute('aria-hidden', 'true');
-    const label = document.createElement('span');
-    label.className = 'tile-name';
-    label.textContent = name;
-    const state = document.createElement('span');
-    state.className = 'tile-state';
-    const time = document.createElement('span');
-    time.className = 'tile-time';
-    main.append(ring, label, state, time);
-    const away = document.createElement('button'); // an icon; its label says what it does
-    away.type = 'button';
-    away.className = 'tile-away';
-    away.innerHTML = ICONS.away;
-    li.append(main, away);
-    return { li, main, time, state, ring, away };
-  }
-
   // Tiles are rebuilt when who is in the day changes; every tick only repaints them.
   function renderTiles(current: ListTurns) {
     const everyone = ids();
-    const line = [...queue(current, everyone), ...everyone.filter((id) => current.absent.includes(id))];
-    const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const focusedId = focused && tiles.contains(focused) ? focused.closest<HTMLElement>('.tile')?.dataset.id : undefined;
-    const focusedAway = focused?.classList.contains('tile-away') ?? false;
-    parts = new Map(line.map((id) => [id, buildTile(id, nameOf(id))]));
-    tiles.replaceChildren(...[...parts.values()].map((p) => p.li));
-    // Rebuilding drops the focus; give it back to the same person and control.
-    if (focusedId) {
-      const tile = parts.get(focusedId);
-      (focusedAway ? tile?.away : tile?.main)?.focus();
-    }
+    // A drawn order is not given away: the tiles follow the list, not the line.
+    const present = current.order === 'draw' ? everyone.filter((id) => !current.absent.includes(id)) : queue(current, everyone);
+    const line = [...present, ...everyone.filter((id) => current.absent.includes(id))];
+    tiles.show(line.map((id) => ({ id, name: nameOf(id) })));
   }
 
   function paint(at: number) {
@@ -245,8 +209,9 @@ export function initTurns(host: TurnsHost) {
     if (!session) return;
     const budget = session.budgetMs;
     const up = nextId(current, ids());
+    const secret = current.order === 'draw'; // who is next stays hidden until they get the floor
     let sum = 0;
-    for (const [id, tile] of parts) {
+    for (const id of tiles.ids()) {
       const ms = spokenMs(current, id, at);
       sum += ms;
       const away = current.absent.includes(id);
@@ -254,21 +219,21 @@ export function initTurns(host: TurnsHost) {
       const running = active && session.activeSince !== null;
       const over = !away && ms > budget;
       const holding = active && !running && ms === 0; // has the floor, clock not started
-      const state = away ? 'absent' : running ? 'speaking' : holding ? 'holding' : active ? 'paused' : ms > 0 ? 'done' : id === up ? 'next' : 'waiting';
+      const state: TileState = away ? 'absent' : running ? 'speaking' : holding ? 'holding' : active ? 'paused' : ms > 0 ? 'done' : id === up && !secret ? 'next' : 'waiting';
       // One clock for everyone, like the card: time left, and for someone who already spoke, time used.
       const left = !away && state !== 'done';
       const clock = over ? `+${formatClock(ms - budget)}` : left ? formatRemaining(ms, budget) : formatClock(ms);
       const share = over ? 100 : left ? 100 - (ms / budget) * 100 : (ms / budget) * 100; // the ring drains while there is time left
-      tile.li.dataset.state = state;
-      tile.li.dataset.over = String(over);
-      tile.ring.style.setProperty('--p', String(Math.max(0, Math.min(100, share))));
-      tile.time.textContent = away ? '—' : clock;
-      tile.state.textContent = over ? t.stateOver : { absent: t.stateAbsent, speaking: t.stateSpeakingLeft, holding: t.turnsUpNext, paused: t.statePausedLeft, done: t.stateDoneUsed, next: t.stateNext, waiting: t.stateWaiting }[state];
-      tile.main.disabled = away;
-      tile.main.setAttribute('aria-label', t.tileGive(nameOf(id), clock));
-      if (active) tile.main.setAttribute('aria-current', 'true');
-      else tile.main.removeAttribute('aria-current');
-      tile.away.setAttribute('aria-label', away ? t.awayBackToggle(nameOf(id)) : t.awayToggle(nameOf(id)));
+      tiles.paint(id, {
+        state,
+        over,
+        ring: share,
+        time: away ? '—' : clock,
+        stateText: over ? t.stateOver : { absent: t.stateAbsent, speaking: t.stateSpeakingLeft, holding: t.turnsUpNext, paused: t.statePausedLeft, done: t.stateDoneUsed, next: t.stateNext, waiting: t.stateWaiting }[state],
+        giveLabel: t.tileGive(nameOf(id), clock),
+        awayLabel: away ? t.awayBackToggle(nameOf(id)) : t.awayToggle(nameOf(id)),
+        active,
+      });
     }
 
     const activeId = session.activeId;
@@ -291,7 +256,9 @@ export function initTurns(host: TurnsHost) {
     pauseButton.setAttribute('aria-label', actLabel);
     pauseButton.title = actLabel;
     nextButton.dataset.quiet = String(waiting || paused); // the clock is the next press, so passing the floor steps back
-    const nextText = up === null ? t.turnsAllSpoke : activeId === null ? t.turnsBegin(nameOf(up)) : t.turnsNext(nameOf(up));
+    // The floating window is what gets shown around: it never says who is next, whatever the order.
+    const upName = up === null || secret || float.isOpen() ? undefined : nameOf(up);
+    const nextText = up === null ? t.turnsAllSpoke : activeId === null ? t.turnsBegin(upName) : t.turnsNext(upName);
     nextLabel.textContent = nextText;
     nextButton.title = nextText; // a long name is cut to two lines on the button
     total.hidden = false;
@@ -363,7 +330,7 @@ export function initTurns(host: TurnsHost) {
     const floatLabel = float.isOpen() ? t.floatBack : t.floatOpen;
     floatButton.setAttribute('aria-label', floatLabel);
     floatButton.title = floatLabel;
-    if (mode === 'ranking') rankingView.render();
+    if (mode === 'ranking') void renderRanking();
     syncRuntime();
   }
 
@@ -456,10 +423,11 @@ export function initTurns(host: TurnsHost) {
     if (touched && !(await confirmAction({ title: t.redrawTitle, body: t.redrawBody, confirm: t.redrawConfirm }))) return;
     touched = false;
     say(t.queueDrawn);
+    queueFold.open = false; // a new order is folded again
     update(drawDraft(turns(), shuffle(ids())));
   });
 
-  tiles.addEventListener('click', (event) => {
+  tiles.list.addEventListener('click', (event) => {
     const item = (event.target as Element).closest<HTMLElement>('.tile');
     if (!item) return;
     const id = item.dataset.id!;

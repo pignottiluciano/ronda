@@ -4,6 +4,8 @@ import { createStore, parseStore, setTurns, type ListStore } from '../lib/lists'
 import { parseTurnsStore, type TurnsStore } from '../lib/turns';
 
 const KEY = 'ronda.lists.v1';
+/** Session storage: a message shown once after the page reloads with imported data. */
+export const NOTICE_KEY = 'ronda.notice';
 const LEGACY_KEY = 'ronda.preferences.v1'; // single list, before saved lists existed
 const TURNS_KEY = 'ronda.turns.v1';
 

@@ -7,12 +7,20 @@ self.addEventListener('install', (event) => {
     (async () => {
       const cache = await caches.open(CACHE);
       const urls = new Set(['/favicon.svg', '/manifest.webmanifest', '/icon-192.png']);
-      // Each page links every script, style and font it needs, so reading the HTML finds the whole app.
+      // Each page links its styles, fonts and entry script.
       for (const page of PAGES) {
         const response = await fetch(page, { cache: 'reload' });
         if (!response.ok) throw new Error(`Could not fetch ${page}`);
         await cache.put(page, response.clone());
         for (const [url] of (await response.text()).matchAll(/\/_astro\/[^"'\s)]+/g)) urls.add(url);
+      }
+      // A page names only its entry script; the chunks that script imports ("./x.js", or `./x.js` in a lazy import()) are found by
+      // reading the scripts themselves. `urls` grows while it is walked, so imports of imports are found too.
+      for (const url of urls) {
+        if (!url.startsWith('/_astro/') || !url.endsWith('.js')) continue;
+        const response = await fetch(url, { cache: 'reload' });
+        if (!response.ok) throw new Error(`Could not fetch ${url}`);
+        for (const [, name] of (await response.text()).matchAll(/["'`]\.\/([\w.-]+\.js)["'`]/g)) urls.add(`/_astro/${name}`);
       }
       await cache.addAll([...urls]);
       await self.skipWaiting();
@@ -50,6 +58,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Assets are fingerprinted, so a cached copy is always the right one.
-  event.respondWith(caches.match(request).then((hit) => hit ?? fetch(request)));
+  // Assets are fingerprinted, so a cached copy is always the right one. ignoreVary: a script loaded as a module sends an
+  // Origin header the install fetch did not, so a server that answers `Vary: Origin` would otherwise never match.
+  event.respondWith(caches.match(request, { ignoreVary: true }).then((hit) => hit ?? fetch(request)));
 });

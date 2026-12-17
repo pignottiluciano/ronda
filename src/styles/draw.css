@@ -1,0 +1,72 @@
+/* The draw: results, empty state, order and groups; the backup section. */
+
+/* ---------- Results ---------- */
+.results { min-width: 0; scroll-margin-top: var(--s4); }
+.results-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s3); margin-bottom: var(--s5); }
+.results-head h2 { font-size: var(--t-xl); }
+.result-actions { display: flex; gap: var(--s2); }
+.result-actions .btn { padding: 0 var(--s4); font-size: var(--t-sm); }
+.output { transition: opacity 200ms ease-out; }
+.results.is-stale .output { opacity: 0.45; }
+.status { margin-top: var(--s4); min-height: 1.5em; font-size: var(--t-sm); color: var(--muted); }
+
+/* Feedback that must be seen in every mode. In the draw mode the status line already shows it, so the toast is only announced. */
+.toast { position: fixed; left: 50%; bottom: var(--s5); z-index: 20; transform: translateX(-50%); display: flex; align-items: center; gap: var(--s3); width: max-content; max-width: min(92vw, 30rem); padding: var(--s3) var(--s4); border-radius: var(--radius-sm); background: var(--ink); color: var(--bg); font-size: var(--t-sm); }
+.toast:has(.toast-undo) { padding-block: var(--s1); padding-right: var(--s1); }
+.toast-undo { flex: none; min-height: var(--tap); padding: 0 var(--s3); border: 0; border-radius: var(--radius-sm); background: transparent; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.toast-undo:hover { background: color-mix(in oklch, var(--bg) 15%, transparent); }
+.toast-undo:focus-visible { outline: 2px solid var(--bg); outline-offset: -4px; }
+.toast:empty { display: none; }
+.layout[data-mode='draw'] ~ .toast { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Backup ---------- */
+.data { display: grid; gap: var(--s3); margin-top: var(--s8); padding-top: var(--s5); border-top: 1px solid var(--line); }
+.data h2 { font-size: var(--t-lg); }
+
+.empty {
+  display: grid;
+  place-items: center;
+  gap: var(--s3);
+  padding: var(--s8) var(--s5);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
+}
+.empty svg { width: 3.5rem; height: 3.5rem; color: var(--line); }
+.empty p { max-width: 32ch; }
+
+.order { list-style: none; margin: 0; padding: 0; counter-reset: position; display: grid; gap: var(--s2); }
+.order li {
+  counter-increment: position;
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  min-height: 3.25rem;
+  padding: var(--s2) var(--s4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+.order li::before {
+  content: counter(position);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  font-weight: 600;
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.groups { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fill, minmax(min(13.75rem, 100%), 1fr)); }
+.group { padding: var(--s4) var(--s5) var(--s5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.group header { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s2); padding-bottom: var(--s3); border-bottom: 1px solid var(--line); }
+.group h3 { font-size: var(--t-lg); color: var(--accent-ink); }
+.group-size { font-size: var(--t-xs); color: var(--muted); white-space: nowrap; }
+.group ul { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; gap: var(--s1); }
+.group li { overflow-wrap: anywhere; }

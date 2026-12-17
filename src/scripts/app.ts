@@ -1,26 +1,18 @@
 import { draw, formatResult, validateDraw, type DrawResult } from '../lib/draw';
-import { ICONS } from '../lib/icons';
-import { messages } from '../i18n/messages';
+import type { Messages } from '../i18n/messages';
+import { $, t, useMessages } from './dom';
 import {
-  MAX_PEOPLE, activeList, addList, addPeople, clearPeople, removeList, removePerson, renameList, renamePerson, setActive,
-  movePerson, setTurns, updateList,
-  type ListStore, type Person,
+  activeList, addList, clearPeople, movePerson, removeList, renameList, setActive, setTurns, updateList, type ListStore,
 } from '../lib/lists';
-import { readStore, writeStore } from './storage';
-import { NOTICE_KEY } from './backup';
+import { NOTICE_KEY, readStore, writeStore } from './storage';
 import { notify } from './notify';
+import { createPeopleEditor } from './people-editor';
 import { shareText } from './share';
 import { initTurns } from './turns';
 
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-
 const form = $<HTMLFormElement>('draw-form');
-const tagbox = $('people');
-const personInput = $<HTMLInputElement>('person-input');
-const inputItem = personInput.parentElement!;
 const groups = $<HTMLInputElement>('groups');
 const count = $('count');
-const namesHint = $('names-hint');
 const error = $('error');
 const results = $('results');
 const output = $('output');
@@ -35,24 +27,11 @@ const turnsToggle = $<HTMLButtonElement>('turns-toggle');
 const lede = $('lede');
 const peopleSummary = $('people-summary-text');
 
-const t = messages[document.documentElement.lang === 'en' ? 'en' : 'es'];
 const emptyState = output.firstElementChild!.cloneNode(true);
-let store = readStore(t.defaultListName(1));
+let store: ListStore; // read in start(), once the page's language is set
 let last: DrawResult | null = null;
-let shown = new Set<string>(); // person ids already on screen, so only new badges animate
-let selectedId: string | null = null; // badge selected by the first Backspace
 
-const turns = initTurns({
-  list: () => activeList(store),
-  listIds: () => store.lists.map((list) => list.id),
-  say: (message, undo) => setStatus(message, undo),
-  absenceChanged: () => {
-    renderPeople();
-    updateCount();
-    markStale();
-  },
-  movePerson: (id, toIndex) => commit(movePerson(store, activeList(store).id, id, toIndex)),
-});
+let turns: ReturnType<typeof initTurns>;
 
 function setStatus(message: string, undo?: () => void) {
   status.textContent = message;
@@ -106,60 +85,10 @@ function updateLede() {
   lede.textContent = activeList(store).turns ? t.ledeTurns : t.lede;
 }
 
-/** Shows a problem under the box (and announces it), or restores the usual hint. */
-function warn(message: string | null) {
-  namesHint.textContent = message ?? t.peopleHint;
-  namesHint.classList.toggle('is-warning', Boolean(message));
-  if (message) setStatus(message);
-}
-
 function showError(message: string | null) {
   error.textContent = message ?? '';
   error.hidden = !message;
-  personInput.setAttribute('aria-invalid', String(Boolean(message) && present().length < 2));
-}
-
-// Names are set as text, never as HTML.
-function chip(person: Person): HTMLElement {
-  const item = document.createElement('li');
-  item.className = 'person';
-  item.dataset.id = person.id;
-  item.classList.toggle('is-new', !shown.has(person.id));
-  item.classList.toggle('is-selected', person.id === selectedId);
-  const away = turns.absent().has(person.id);
-  item.classList.toggle('is-away', away);
-  const name = document.createElement('button');
-  name.type = 'button';
-  name.className = 'person-name';
-  name.textContent = person.name;
-  name.setAttribute('aria-label', t.personEdit(person.name));
-  const remove = document.createElement('button');
-  remove.type = 'button';
-  remove.className = 'person-x';
-  remove.textContent = '×';
-  remove.setAttribute('aria-label', t.personRemove(person.name));
-  if (activeList(store).turns) {
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'person-away';
-    toggle.setAttribute('aria-pressed', String(away));
-    toggle.setAttribute('aria-label', away ? t.awayBackToggle(person.name) : t.awayToggle(person.name));
-    toggle.innerHTML = ICONS.away;
-    item.append(name, toggle, remove);
-  } else item.append(name, remove);
-  return item;
-}
-
-// Badges are replaced around the input, never the input itself, so it keeps focus. A focused badge button
-// (the away toggle, say) goes back to the same person and control.
-function renderPeople() {
-  const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  const focusedId = focused?.closest<HTMLElement>('.person')?.dataset.id;
-  const focusedClass = focused?.className;
-  tagbox.querySelectorAll('.person').forEach((node) => node.remove());
-  inputItem.before(...people().map(chip));
-  shown = new Set(people().map((p) => p.id));
-  if (focusedId && focusedClass) tagbox.querySelector<HTMLElement>(`[data-id="${CSS.escape(focusedId)}"] .${focusedClass}`)?.focus();
+  peopleEditor.input.setAttribute('aria-invalid', String(Boolean(message) && present().length < 2));
 }
 
 function commit(next: ListStore) {
@@ -167,79 +96,18 @@ function commit(next: ListStore) {
   persist();
   renderTabs();
   turns.refresh(); // drops people who left from the day in progress
-  renderPeople();
+  peopleEditor.render();
   updateCount();
   markStale();
 }
 
-function select(id: string | null) {
-  selectedId = id;
-  renderPeople();
-}
-
-/** Adds what is new, reports what was skipped. Returns whether anything was added. */
-function addNames(raw: string[]): boolean {
-  const { store: next, added, skipped } = addPeople(store, activeList(store).id, raw);
-  const single = raw.length === 1 ? (people().length >= MAX_PEOPLE ? t.peopleFull(MAX_PEOPLE) : t.personExists(skipped[0] ?? raw[0]!)) : null;
-  const problem = skipped.length ? (single ?? t.peopleSkipped(skipped.length)) : null;
-  if (added.length) commit(next);
-  warn(problem);
-  if (added.length) {
-    const done = added.length === 1 ? t.personAdded(added[0]!) : t.peopleAdded(added.length);
-    setStatus(problem ? `${done} ${problem}` : done); // one announcement, not two that cut each other off
-  }
-  return added.length > 0;
-}
-
-function startEdit(item: HTMLElement) {
-  const person = people().find((p) => p.id === item.dataset.id);
-  if (!person) return;
-  const input = document.createElement('input');
-  input.className = 'person-edit';
-  input.value = person.name;
-  input.maxLength = 40;
-  input.size = Math.max(6, person.name.length + 1);
-  input.setAttribute('aria-label', t.personEditLabel(person.name));
-  item.replaceChildren(input);
-  input.focus();
-  input.select();
-  let finished = false; // Enter re-renders, and removing the focused input fires blur too
-  const finish = (apply: boolean) => {
-    if (finished) return;
-    finished = true;
-    const value = input.value.trim();
-    if (apply && value && value !== person.name) {
-      const result = renamePerson(store, activeList(store).id, person.id, value);
-      if (result.error === 'duplicate') warn(t.personExists(value));
-      else {
-        commit(result.store);
-        setStatus(t.personRenamed(person.name, value));
-        return;
-      }
-    }
-    renderPeople();
-  };
-  input.addEventListener('blur', () => finish(true));
-  input.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' && event.key !== 'Escape') return;
-    event.preventDefault();
-    finish(event.key === 'Enter');
-    tagbox.querySelector<HTMLElement>(`[data-id="${person.id}"] .person-name`)?.focus();
-  });
-}
-
-/** `fromInput`: removed with Backspace, so the focus stays in the input for the next one. */
-function removeAt(id: string, fromInput = false) {
-  const index = people().findIndex((p) => p.id === id);
-  const person = people()[index];
-  if (!person) return;
-  selectedId = null;
-  commit(removePerson(store, activeList(store).id, id));
-  setStatus(t.personRemoved(person.name));
-  const nextPerson = people()[Math.min(index, people().length - 1)];
-  const target = !fromInput && nextPerson && tagbox.querySelector<HTMLElement>(`[data-id="${nextPerson.id}"] .person-name`);
-  (target || personInput).focus();
-}
+const peopleEditor = createPeopleEditor({
+  store: () => store,
+  commit,
+  absent: () => turns.absent(),
+  toggleAbsent: (id) => turns.toggleAbsent(id),
+  say: (message) => setStatus(message),
+});
 
 function staggered<T extends HTMLElement>(node: T, index: number): T {
   node.classList.add('enter');
@@ -322,14 +190,11 @@ function markStale() {
 // Switching lists drops the previous result: it belonged to another list.
 function loadActive() {
   const list = activeList(store);
-  shown = new Set(list.people.map((p) => p.id)); // switching lists is not an entrance
-  selectedId = null;
-  personInput.value = '';
-  warn(null);
+  peopleEditor.reset();
   turnsToggle.setAttribute('aria-pressed', String(list.turns));
   updateLede();
   turns.open();
-  renderPeople();
+  peopleEditor.render();
   groups.value = String(list.groups);
   listName.textContent = list.name;
   last = null;
@@ -377,58 +242,10 @@ $('share').addEventListener('click', async () => {
 
 $('clear').addEventListener('click', () => {
   showError(null);
-  selectedId = null;
   commit(clearPeople(store, activeList(store).id));
-  personInput.focus();
+  peopleEditor.cleared();
 });
 
-personInput.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter') {
-    event.preventDefault(); // inside the form, Enter would draw
-    const value = personInput.value.trim();
-    if (value && addNames([value])) personInput.value = '';
-  } else if (event.key === 'Backspace' && !personInput.value) {
-    const lastPerson = people().at(-1);
-    if (!lastPerson) return;
-    event.preventDefault();
-    if (selectedId) removeAt(selectedId, true);
-    else {
-      select(lastPerson.id);
-      setStatus(t.personSelected(lastPerson.name));
-    }
-  } else if (event.key === 'Escape') {
-    personInput.value = '';
-    warn(null);
-  } else if (selectedId && event.key !== 'Shift') {
-    select(null);
-  }
-});
-
-personInput.addEventListener('input', () => {
-  if (namesHint.classList.contains('is-warning')) warn(null);
-});
-
-// Not a re-render: it could swallow the click that caused the blur (the x of a badge).
-personInput.addEventListener('blur', () => {
-  selectedId = null;
-  tagbox.querySelector('.is-selected')?.classList.remove('is-selected');
-});
-
-personInput.addEventListener('paste', (event) => {
-  const text = event.clipboardData?.getData('text') ?? '';
-  if (!/[\r\n]/.test(text.trim())) return; // a single name pastes into the input as usual
-  event.preventDefault();
-  addNames(text.split(/\r?\n/));
-});
-
-tagbox.addEventListener('click', (event) => {
-  const target = event.target as Element;
-  const item = target.closest<HTMLElement>('.person');
-  if (target.closest('.person-away') && item) turns.toggleAbsent(item.dataset.id!);
-  else if (target.closest('.person-x') && item) removeAt(item.dataset.id!);
-  else if (target.closest('.person-name') && item) startEdit(item);
-  else if (!item) personInput.focus(); // clicking the empty part of the box
-});
 groups.addEventListener('input', () => {
   save();
   markStale();
@@ -466,7 +283,7 @@ turnsToggle.addEventListener('click', () => {
   turnsToggle.setAttribute('aria-pressed', String(!list.turns));
   updateLede();
   turns.refresh();
-  renderPeople();
+  peopleEditor.render();
   updateCount();
   setStatus(list.turns ? t.turnsOff : t.turnsOn);
 });
@@ -482,6 +299,16 @@ listNameInput.addEventListener('keydown', (event) => {
     finishRename(false);
     $('rename').focus();
   }
+});
+
+// The backup code loads only when someone uses it.
+const backupFile = $<HTMLInputElement>('backup-file');
+$('backup-export').addEventListener('click', async () => (await import('./backup')).exportBackup());
+$('backup-import').addEventListener('click', () => backupFile.click());
+backupFile.addEventListener('change', async () => {
+  const file = backupFile.files?.[0];
+  backupFile.value = ''; // so choosing the same file again fires change again
+  if (file) await (await import('./backup')).importBackup(file);
 });
 
 $('delete').addEventListener('click', () => {
@@ -501,12 +328,30 @@ deleteDialog.addEventListener('close', () => {
   setStatus(t.listDeleted(name));
 });
 
-loadActive();
+/** Starts the page in one language. Called by home-es.ts or home-en.ts, so each page ships only its own text.
+ * `t` is set before anything reads it: the store's default list name and every first render need it. */
+export function start(messages: Messages) {
+  useMessages(messages);
+  store = readStore(t.defaultListName(1));
+  turns = initTurns({
+    list: () => activeList(store),
+    listIds: () => store.lists.map((list) => list.id),
+    say: (message, undo) => setStatus(message, undo),
+    absenceChanged: () => {
+      peopleEditor.render();
+      updateCount();
+      markStale();
+    },
+    movePerson: (id, toIndex) => commit(movePerson(store, activeList(store).id, id, toIndex)),
+  });
 
-try {
-  const notice = sessionStorage.getItem(NOTICE_KEY);
-  sessionStorage.removeItem(NOTICE_KEY);
-  if (notice) setStatus(notice);
-} catch {
-  // Blocked storage: nothing to show.
+  loadActive();
+
+  try {
+    const notice = sessionStorage.getItem(NOTICE_KEY);
+    sessionStorage.removeItem(NOTICE_KEY);
+    if (notice) setStatus(notice);
+  } catch {
+    // Blocked storage: nothing to show.
+  }
 }

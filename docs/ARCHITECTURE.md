@@ -12,10 +12,12 @@ src/
   pages/documentation.astro  Help page in Spanish (/documentation/); pages/en/documentation.astro is the English one
   pages/sw.js.ts         Serves the service worker as /sw.js, stamped with a build version
   layouts/Base.astro     Shared shell: head (theme and language before paint, SEO) and header, given each page's path in both languages
-  components/Home.astro  The app page; takes the language as a prop
+  components/Home.astro  The app page; takes the language as a prop and puts the panels together
+  components/home/       One component per panel: ListPanel, DrawResults, TurnsPanel, RankingPanel, DataSection, Dialogs
   components/Docs.astro  The help page; its text is in components/docs/DocsEs.astro and DocsEn.astro
   components/Icon.astro  An app icon inside running text (help page)
-  i18n/messages.ts       All text, es and en (en is typed as `typeof es`, so a missing key fails the build)
+  i18n/es.ts, en.ts      All text, one file per language (en is typed as `Messages`, so a missing key fails the build)
+  i18n/messages.ts       Both languages for the pages at build time; the browser gets only its own (see scripts/home-*.ts)
   lib/                   Pure logic: no DOM, no storage, no clock of its own
     draw.ts              Parse, validate, shuffle and distribute names into groups
     lists.ts             Saved lists and their people; validates and migrates stored data
@@ -24,17 +26,22 @@ src/
     backup.ts            Backup file format, validation and import rules
     icons.ts             The SVG icons, shared by the scripts, the page markup and the help page
   scripts/               Browser code: reads the clock, touches the DOM and storage
-    app.ts               Lists, badges, the draw; hands what turns need to turns.ts
+    home-es.ts, home-en.ts  Entry of each app page: imports one language and calls app.ts `start()`
+    dom.ts               `$` (element by id) and `t` (the page's text, set by `start()` before anything reads it)
+    app.ts               Lists, tabs, the draw; owns the store and hands what the others need
+    people-editor.ts     The people box: badges around the input (add, paste, edit, remove, absent)
     turns.ts             Turns UI, 250 ms tick, tab title, hooks the floating window and the wake lock
+    tiles.ts             The day's rows: built from a <template>, rebuilt only when people, order or names change
     float.ts             Moves the "speaking now" card into a Picture-in-Picture window
-    ranking.ts           Podium, table, history, minimum days, reset, share
+    ranking.ts           Podium, table, history, minimum days, reset, share (loaded by turns.ts the first time Ranking opens)
     share-image.ts       Draws the ranking as a 4:5 PNG on a canvas
     share.ts             System share sheet, copy, file download
-    backup.ts            Export and import UI
+    backup.ts            Export and import UI (loaded by app.ts on the first click)
     storage.ts           Safe reads and writes of localStorage (also migrates the old single list)
     theme.ts, confirm.ts, notify.ts, wakelock.ts, pwa.ts
   sw/worker.js           Service worker source
-  styles/global.css      Tokens and styles
+  styles/global.css      Imports every style file in cascade order (keep it): base, panel, draw, turns, ranking, docs; then motion
+  styles/*.css           One file per area; base.css holds the tokens
 tests/                   node:test for everything in src/lib
 ```
 
@@ -139,7 +146,7 @@ When the format changes, raise `BACKUP_VERSION` and keep reading the old one.
 
 `src/sw/worker.js` is served as `/sw.js` by `src/pages/sw.js.ts`, which stamps a version into the cache name on every build so the old cache is dropped.
 
-- On install it fetches `/`, `/en/`, `/documentation/` and `/en/documentation/`, reads the `/_astro/…` assets they link and caches all of it.
+- On install it fetches `/`, `/en/`, `/documentation/` and `/en/documentation/`, reads the `/_astro/…` assets they link, then reads those scripts for the chunks they import (`./x.js`, also the lazy ranking and backup chunks), and caches all of it. A page links only its entry script, so without that second step the shared chunks would be missing offline. Cached assets are matched with `ignoreVary`, since module scripts send an `Origin` header the install fetch did not.
 - Navigations go network first, so a new deploy shows up right away; the cached page is the offline fallback.
 - It is registered **only in production builds** (`import.meta.env.PROD`), so in dev a cache never hides your changes.
 

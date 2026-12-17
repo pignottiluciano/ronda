@@ -1,9 +1,8 @@
 // A short message that is both announced (live region) and shown, wherever the user is: the status line
 // inside the results panel is hidden in the Turns and Ranking modes, so it cannot carry feedback on its own.
 // With `undo`, the message carries an "Undo" button for as long as it is on screen.
-import { messages } from '../i18n/messages';
+import { t } from './dom';
 
-const t = messages[document.documentElement.lang === 'en' ? 'en' : 'es'];
 const toast = document.getElementById('toast')!;
 const SHOW_MS = 6000;
 let timer: number | undefined;

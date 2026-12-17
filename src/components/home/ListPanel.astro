@@ -1,0 +1,92 @@
+---
+// The list panel: name and tools, modes, the people box, groups and the draw button.
+import { ICONS } from '../../lib/icons';
+import type { Messages } from '../../i18n/messages';
+
+interface Props {
+  t: Messages;
+}
+const { t } = Astro.props;
+---
+
+<section class="panel" aria-labelledby="list-name">
+  <h1 class="sr-only">{t.titleStart}{t.titleEm}</h1>
+  <div class="listname">
+    <h2 id="list-name" class="list-title">{t.defaultListName(1)}</h2>
+    <input id="list-name-input" class="list-title-input" maxlength="40" autocomplete="off" aria-label={t.listNameLabel} hidden />
+    <div class="list-tools">
+      <button type="button" id="turns-toggle" class="icon-btn" aria-pressed="false" aria-label={t.turnsToggle} title={t.turnsToggle}>
+        <Fragment set:html={ICONS.clock} />
+      </button>
+      <button type="button" id="rename" class="icon-btn" aria-label={t.renameList} title={t.renameList}>
+        <Fragment set:html={ICONS.pencil} />
+      </button>
+      <button type="button" id="delete" class="icon-btn" aria-label={t.deleteList} title={t.deleteList}>
+        <Fragment set:html={ICONS.trash} />
+      </button>
+    </div>
+  </div>
+  <p id="lede" class="lede">{t.lede}</p>
+
+  <fieldset id="modes" class="seg" hidden>
+    <legend class="sr-only">{t.modeLabel}</legend>
+    <label><input type="radio" name="mode" value="draw" checked /><span>{t.modeDraw}</span></label>
+    <label><input type="radio" name="mode" value="turns" /><span>{t.modeTurns}</span></label>
+    <label><input type="radio" name="mode" value="ranking" /><span>{t.modeRanking}</span></label>
+  </fieldset>
+
+  <div class="people-summary">
+    <p id="people-summary-text" class="label"></p>
+    <button type="button" id="people-edit" class="btn btn-small btn-ghost" aria-controls="draw-form" aria-expanded="false">{t.peopleEdit}</button>
+  </div>
+
+  <form id="draw-form" class="form" novalidate>
+    <div class="field">
+      <div class="field-head">
+        <label class="label" for="person-input">{t.participantsLabel}</label>
+        <span id="count" class="count" aria-live="polite">{t.participant(0)}</span>
+      </div>
+      <ul id="people" class="tagbox" role="list">
+        <li class="person-new">
+          <input
+            id="person-input"
+            class="person-input"
+            type="text"
+            maxlength="40"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="words"
+            enterkeyhint="done"
+            aria-describedby="names-hint"
+            placeholder={t.personPlaceholder} />
+        </li>
+      </ul>
+      <template id="person-template">
+        <li class="person">
+          <button type="button" class="person-name"></button>
+          <button type="button" class="person-away"><Fragment set:html={ICONS.away} /></button>
+          <button type="button" class="person-x">×</button>
+        </li>
+      </template>
+      <p id="names-hint" class="hint">{t.peopleHint}</p>
+      <p id="saved" class="saved">{t.savedHere}</p>
+    </div>
+
+    <div class="field draw-only">
+      <label class="label" for="groups">{t.groupsLabel}</label>
+      <div class="stepper">
+        <button type="button" data-step="-1" aria-label={t.groupsLess}>−</button>
+        <input id="groups" type="number" inputmode="numeric" min="1" step="1" value="1" aria-describedby="groups-hint" />
+        <button type="button" data-step="1" aria-label={t.groupsMore}>+</button>
+      </div>
+      <p id="groups-hint" class="hint">{t.groupsHint}</p>
+    </div>
+
+    <p id="error" class="error draw-only" aria-live="polite" hidden></p>
+
+    <div class="actions draw-only">
+      <button type="submit" class="btn btn-primary">{t.draw}</button>
+      <button type="button" id="clear" class="btn btn-ghost">{t.clear}</button>
+    </div>
+  </form>
+</section>

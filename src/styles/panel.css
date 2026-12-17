@@ -1,0 +1,138 @@
+/* The list panel: form, people box, mode-folding of the people box; then buttons. */
+
+/* ---------- Form ---------- */
+.form { display: grid; gap: var(--s5); margin-top: var(--s6); }
+.field { display: grid; gap: var(--s2); }
+.field-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); }
+.label { font-weight: 600; font-size: var(--t-sm); }
+.count { font-size: var(--t-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
+.hint { font-size: var(--t-xs); color: var(--muted); }
+.hint.is-warning { color: var(--ink); }
+
+/* A day in progress folds the people box into one line, so the clock leads. On a phone the ranking folds it too,
+   and a meeting also hides the list tabs, name and modes, keeping the clock pinned on top. */
+.people-summary { display: none; align-items: center; justify-content: space-between; gap: var(--s3); min-height: var(--tap); margin-top: var(--s4); padding: 0 var(--s2) 0 var(--s3); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.people-summary .btn { min-height: var(--tap); border-color: transparent; color: var(--accent-ink); }
+.layout[data-live='true'] .lede { display: none; }
+.layout[data-live='true'] .people-summary { display: flex; }
+.layout[data-live='true']:not([data-editing]) #draw-form { display: none; }
+.layout[data-live='true'][data-editing] #draw-form { margin-top: var(--s4); }
+.layout[data-live='true'] ~ .toast { bottom: auto; top: var(--s4); }
+@media (max-width: 56.1875rem) {
+  body:has(.layout[data-live='true']) .tabs,
+  .layout[data-live='true'] .listname,
+  .layout[data-live='true'] #modes { display: none; }
+  .layout[data-live='true'] { row-gap: var(--s4); }
+  .layout[data-live='true'] .people-summary { margin-top: 0; }
+  .layout[data-live='true'] .turns { margin-top: 0; padding-top: 0; }
+  .layout[data-live='true'] #now { position: sticky; top: var(--s2); z-index: 5; }
+  .layout[data-mode='ranking'] .lede { display: none; }
+  .layout[data-mode='ranking'] .people-summary { display: flex; }
+  .layout[data-mode='ranking']:not([data-editing]) #draw-form { display: none; }
+  .layout[data-mode='ranking'][data-editing] #draw-form { margin-top: var(--s4); }
+}
+@media (min-width: 56.25rem) {
+  .layout[data-live='true'] .now-clock { font-size: clamp(4rem, 7vw, 6rem); }
+}
+.callout { padding: var(--s3) var(--s4); border-left: 3px solid var(--accent); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--accent-soft); font-size: var(--t-sm); }
+
+/* Tag box: person badges and the input share one bordered box. */
+.tagbox {
+  list-style: none;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.375rem;
+  min-height: 6rem;
+  padding: var(--s3);
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-sm);
+  cursor: text;
+  transition: border-color 150ms ease-out, outline-color 150ms ease-out;
+}
+.tagbox:hover { border-color: var(--muted); }
+.tagbox:focus-within { border-color: var(--accent); outline: 3px solid var(--accent-soft); }
+.tagbox:has([aria-invalid='true']) { border-color: var(--danger); }
+.person {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 2rem;
+  padding-left: var(--s1);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-weight: 600;
+  font-size: var(--t-sm);
+  cursor: default;
+}
+.person.is-new { animation: pop 150ms var(--ease-out) both; }
+.person.is-selected { outline: 2px solid var(--accent); }
+.person-name, .person-x { border: 0; background: transparent; cursor: pointer; }
+.person-name { min-height: 2rem; padding: 0 var(--s2) 0 var(--s2); border-radius: 999px; font-weight: inherit; overflow-wrap: anywhere; text-align: left; }
+.person-x { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; color: var(--muted); font-size: 1.1rem; line-height: 1; }
+.person-x { position: relative; }
+.person-x::after { content: ''; position: absolute; inset: -0.375rem; } /* 32px glyph, 44px hit area: this one deletes */
+.person-x:hover { color: var(--ink); }
+.person-away { display: grid; place-items: center; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
+.person-away svg { width: 1rem; height: 1rem; }
+.person-away:hover, .person-away[aria-pressed='true'] { color: var(--accent-ink); }
+.person.is-away { background: transparent; border: 1px dashed var(--control); color: var(--muted); }
+.person.is-away .person-name { text-decoration: line-through; }
+.person-edit { min-width: 6ch; max-width: 100%; height: 2rem; padding: 0 var(--s2); border: 0; border-radius: 999px; background: var(--surface); font-weight: inherit; outline: 2px solid var(--accent); }
+.person-new { flex: 1 1 8rem; display: flex; min-width: 8rem; }
+.person-input { flex: 1; min-width: 0; min-height: 2rem; padding: 0 var(--s1); border: 0; background: transparent; outline: 0; }
+.person-input::placeholder { color: var(--muted); opacity: 0.9; }
+.stepper:hover { border-color: var(--muted); }
+
+.stepper {
+  display: inline-grid;
+  grid-template-columns: var(--tap) 4.5rem var(--tap);
+  width: max-content;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color 150ms ease-out;
+}
+.stepper button {
+  min-height: var(--tap);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--t-lg);
+  transition: background-color 150ms ease-out;
+}
+.stepper button:hover { background: var(--accent-soft); }
+.stepper input {
+  min-width: 0;
+  border: 0;
+  border-inline: 1px solid var(--line);
+  background: transparent;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.stepper input::-webkit-inner-spin-button,
+.stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+.error { color: var(--danger); font-size: var(--t-sm); font-weight: 600; }
+.error::before { content: '! '; }
+
+/* ---------- Buttons ---------- */
+.actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.btn {
+  min-height: var(--tap);
+  padding: 0 var(--s5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 600;
+  transition: transform 150ms var(--ease-out), border-color 150ms ease-out;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { flex: 1 1 auto; background: var(--accent); color: var(--on-accent); }
+.btn-ghost { background: transparent; border-color: var(--line); }
+.btn-ghost:hover { border-color: var(--muted); }
