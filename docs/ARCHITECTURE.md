@@ -33,10 +33,10 @@ src/
     turns.ts             Turns UI, 250 ms tick, tab title, hooks the floating window and the wake lock
     tiles.ts             The day's rows: built from a <template>, rebuilt only when people, order or names change
     float.ts             Moves the "speaking now" card into a Picture-in-Picture window
-    ranking.ts           Podium, table, history, minimum days, reset, share
+    ranking.ts           Podium, table, history, minimum days, reset, share (loaded by turns.ts the first time Ranking opens)
     share-image.ts       Draws the ranking as a 4:5 PNG on a canvas
     share.ts             System share sheet, copy, file download
-    backup.ts            Export and import UI
+    backup.ts            Export and import UI (loaded by app.ts on the first click)
     storage.ts           Safe reads and writes of localStorage (also migrates the old single list)
     theme.ts, confirm.ts, notify.ts, wakelock.ts, pwa.ts
   sw/worker.js           Service worker source
@@ -146,7 +146,7 @@ When the format changes, raise `BACKUP_VERSION` and keep reading the old one.
 
 `src/sw/worker.js` is served as `/sw.js` by `src/pages/sw.js.ts`, which stamps a version into the cache name on every build so the old cache is dropped.
 
-- On install it fetches `/`, `/en/`, `/documentation/` and `/en/documentation/`, reads the `/_astro/…` assets they link, then reads those scripts for the chunks they import (`./x.js`), and caches all of it. A page links only its entry script, so without that second step the shared chunks would be missing offline.
+- On install it fetches `/`, `/en/`, `/documentation/` and `/en/documentation/`, reads the `/_astro/…` assets they link, then reads those scripts for the chunks they import (`./x.js`, also the lazy ranking and backup chunks), and caches all of it. A page links only its entry script, so without that second step the shared chunks would be missing offline. Cached assets are matched with `ignoreVary`, since module scripts send an `Origin` header the install fetch did not.
 - Navigations go network first, so a new deploy shows up right away; the cached page is the offline fallback.
 - It is registered **only in production builds** (`import.meta.env.PROD`), so in dev a cache never hides your changes.
 

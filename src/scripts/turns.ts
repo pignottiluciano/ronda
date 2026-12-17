@@ -11,7 +11,7 @@ import {
 import { confirmAction } from './confirm';
 import { createFloat, floatSupported } from './float';
 import { createQueueEditor } from './queue-editor';
-import { initRanking } from './ranking';
+import type { RankingView } from './ranking';
 import { readTurns, writeTurns } from './storage';
 import { createTiles, type TileState } from './tiles';
 import { holdScreen, releaseScreen } from './wakelock';
@@ -144,7 +144,10 @@ export function initTurns(host: TurnsHost) {
     onToggleAway: (id) => toggleAbsent(id),
   });
 
-  const rankingView = initRanking({ list: host.list, turns, update, say: host.say });
+  // Ranking, and the image it draws, load the first time the mode opens: most visits never get there.
+  let rankingView: Promise<RankingView> | undefined;
+  const renderRanking = () =>
+    (rankingView ??= import('./ranking').then(({ initRanking }) => initRanking({ list: host.list, turns, update, say: host.say }))).then((view) => view.render());
 
   // ---- Rendering ----
 
@@ -327,7 +330,7 @@ export function initTurns(host: TurnsHost) {
     const floatLabel = float.isOpen() ? t.floatBack : t.floatOpen;
     floatButton.setAttribute('aria-label', floatLabel);
     floatButton.title = floatLabel;
-    if (mode === 'ranking') rankingView.render();
+    if (mode === 'ranking') void renderRanking();
     syncRuntime();
   }
 

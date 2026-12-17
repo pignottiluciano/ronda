@@ -14,7 +14,7 @@ Notable changes to Ronda. Versions follow semver; dates are when the release rea
 - **Offline again.** The service worker cached only the scripts a page names, so the chunks those scripts import were missing and the app did not start without a connection. It now also caches what each script imports.
 
 ### Performance
-- **Each page ships only its own language.** The browser no longer downloads the Spanish and English text together: about 9% less JavaScript on the main page (20.0 KB gzip, was 21.9 KB).
+- **Lighter first load.** Each page ships only its own language, and Ranking (with its image) and backup load the first time they are used. The main page now loads 17.6 KB of JavaScript (gzip), was 21.9 KB: about 20% less.
 
 ## 0.2.0 — 2026-11-22
 

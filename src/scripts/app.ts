@@ -4,8 +4,7 @@ import { $, t, useMessages } from './dom';
 import {
   activeList, addList, clearPeople, movePerson, removeList, renameList, setActive, setTurns, updateList, type ListStore,
 } from '../lib/lists';
-import { readStore, writeStore } from './storage';
-import { NOTICE_KEY } from './backup';
+import { NOTICE_KEY, readStore, writeStore } from './storage';
 import { notify } from './notify';
 import { createPeopleEditor } from './people-editor';
 import { shareText } from './share';
@@ -300,6 +299,16 @@ listNameInput.addEventListener('keydown', (event) => {
     finishRename(false);
     $('rename').focus();
   }
+});
+
+// The backup code loads only when someone uses it.
+const backupFile = $<HTMLInputElement>('backup-file');
+$('backup-export').addEventListener('click', async () => (await import('./backup')).exportBackup());
+$('backup-import').addEventListener('click', () => backupFile.click());
+backupFile.addEventListener('change', async () => {
+  const file = backupFile.files?.[0];
+  backupFile.value = ''; // so choosing the same file again fires change again
+  if (file) await (await import('./backup')).importBackup(file);
 });
 
 $('delete').addEventListener('click', () => {

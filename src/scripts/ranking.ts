@@ -220,3 +220,5 @@ export function initRanking(host: RankingHost) {
 
   return { render };
 }
+
+export type RankingView = ReturnType<typeof initRanking>;
