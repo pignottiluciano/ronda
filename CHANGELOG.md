@@ -2,7 +2,7 @@
 
 Notable changes to Ronda. Versions follow semver; dates are when the release reached `main`.
 
-## Unreleased
+## 0.3.0 — 2026-12-16
 
 ### Changed
 - **A drawn order stays secret.** After **Draw the order**, today's order is folded so nobody sees who opens or who follows; open it to review or move people. **Draw again** folds it again. The start button reads just "Start turns", the tiles follow the list instead of the line, nobody is marked as next, and **Next** does not name who is up. The floating window never names who is next, whatever the order, since it is what gets shown around.
