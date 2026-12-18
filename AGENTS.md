@@ -22,7 +22,7 @@ Read before working: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (code layout, 
 ## Product decisions (do not undo without asking)
 
 - No sound: the clock only changes color.
-- Going over time is never cut off or punished; it just counts.
+- Going over time is never cut off or punished; it just counts. The cat and the bomb on the speaker card are a joke, not a penalty: silent, no text, no effect on time or ranking, and off by default.
 - No accounts, no backend, no data leaves the browser.
 - A drawn order is not shown during the day.
 

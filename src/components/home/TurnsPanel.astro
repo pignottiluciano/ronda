@@ -1,5 +1,6 @@
 ---
 // Turns: the setup before a day, then the speaker card and the rows while it runs.
+import Cat from './Cat.astro';
 import { ICONS } from '../../lib/icons';
 import type { Messages } from '../../i18n/messages';
 
@@ -60,6 +61,7 @@ const { t } = Astro.props;
         <p id="now-of" class="now-of"></p>
       </div>
       <p id="now-clock" class="now-clock" role="timer" aria-live="off">00:00</p>
+      <div class="now-cat"><Cat /></div>
       <button type="button" id="turns-float" class="icon-btn now-float" aria-label={t.floatOpen} title={t.floatOpen} hidden>
         <Fragment set:html={ICONS.float} />
       </button>
