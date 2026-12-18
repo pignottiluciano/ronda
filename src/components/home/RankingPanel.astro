@@ -10,7 +10,7 @@ const { t } = Astro.props;
 
 <section id="ranking" class="ranking ranking-only" aria-labelledby="ranking-title">
   <div class="results-head">
-    <h2 id="ranking-title">{t.rankTitle}</h2>
+    <h2 id="ranking-title" class="sr-only">{t.rankTitle}</h2>
     <div class="result-actions">
       <button type="button" id="rank-copy" class="btn btn-ghost" hidden>{t.rankCopy}</button>
       <button type="button" id="rank-download" class="btn btn-ghost" hidden>{t.rankDownload}</button>

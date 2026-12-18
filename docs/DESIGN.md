@@ -123,9 +123,9 @@ People under the minimum days appear after the table under "Not enough data". Ti
 Ronda mark at the bottom. Uses the light palette always (it leaves the app), Fraunces and Figtree, text at least 28px.
 
 ## Layout and responsive
-Breakpoint 900px = 56.25rem (existing). Below it everything stacks; the mode control sits under the list title and the badge box is
+Breakpoint 900px = 56.25rem (existing). Below it everything stacks (the list first, then the right column); the badge box is
 full width. From 56.25rem the list column is `minmax(20rem, 25rem)` and the right column shows the selected mode; Ranking
-replaces Turns in that column rather than adding a third one. The people of a day in progress are one list of rows on every width.
+replaces Turns in that column rather than adding a third one. The mode control is the title of that column: two tabs, **Turns | Ranking**, in the heading face with an accent underline on the active one (Fraunces at `--t-xl`; the panels' own headings stay for screen readers). It moved there from a full-width segmented bar under the list text, which sat far from what it changes and cost a row; on a phone the tabs now come after the people box. Mock: `docs/pestanas.html`. The people of a day in progress are one list of rows on every width.
 Verify at 320, 375, 768 and 1280px, and with the text size at 125% and 150%: no horizontal scroll, 44px targets.
 
 ## Content

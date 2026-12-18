@@ -11,7 +11,7 @@ const { t } = Astro.props;
 
 <section id="turns" class="turns turns-only" aria-labelledby="turns-title">
   <div class="results-head">
-    <h2 id="turns-title">{t.turnsTitle}</h2>
+    <h2 id="turns-title" class="sr-only">{t.turnsTitle}</h2>
     <span id="turns-total" class="count" hidden></span>
   </div>
 

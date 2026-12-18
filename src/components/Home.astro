@@ -30,9 +30,18 @@ const t = messages[lang];
 
   <main id="layout" class="layout" data-mode="draw">
     <ListPanel t={t} />
-    <DrawResults t={t} />
-    <TurnsPanel t={t} />
-    <RankingPanel t={t} />
+    <div class="stage">
+      {/* The mode switch is the title of the right column: Turns | Ranking (a list without turns has none). */}
+      <fieldset id="modes" class="modes" hidden>
+        <legend class="sr-only">{t.modeLabel}</legend>
+        <label><input type="radio" name="mode" value="draw" checked /><span>{t.modeDraw}</span></label>
+        <label><input type="radio" name="mode" value="turns" /><span>{t.modeTurns}</span></label>
+        <label><input type="radio" name="mode" value="ranking" /><span>{t.modeRanking}</span></label>
+      </fieldset>
+      <DrawResults t={t} />
+      <TurnsPanel t={t} />
+      <RankingPanel t={t} />
+    </div>
   </main>
 
   <DataSection t={t} />

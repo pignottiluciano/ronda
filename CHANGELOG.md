@@ -8,6 +8,7 @@ Notable changes to Ronda. Versions follow semver; dates are when the release rea
 - **Settings.** A gear at the top right opens a menu (a sheet from the bottom on a phone). *This list* has three switches, kept per list and off by default: show who is next in the floating window, show who is next on the page (with a drawn order) and open the drawn order unfolded. *General* has keep the screen on while someone speaks (on by default), theme and language. Changes apply right away, also in the middle of a day.
 
 ### Changed
+- **Turns and Ranking are tabs in the right column's title.** The segmented bar under the list text is gone; the column heading is now **Turns | Ranking**, next to what it changes. The list column keeps only the list and the people. On a phone the tabs come after the people box.
 - **Theme and language moved into Settings.** The header is now the help link and the gear (on a phone, the brand and the gear, with the help link inside the menu); the theme button and the "⋯" menu are gone.
 - **The floating window shows who is next only if you ask.** It still hides it by default, now with a switch, and whatever the order.
 

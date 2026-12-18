@@ -1,5 +1,5 @@
 ---
-// The list panel: name and tools, modes, the people box, groups and the draw button.
+// The list panel: name and tools, the people box, groups and the draw button.
 import { ICONS } from '../../lib/icons';
 import type { Messages } from '../../i18n/messages';
 
@@ -27,13 +27,6 @@ const { t } = Astro.props;
     </div>
   </div>
   <p id="lede" class="lede">{t.lede}</p>
-
-  <fieldset id="modes" class="seg" hidden>
-    <legend class="sr-only">{t.modeLabel}</legend>
-    <label><input type="radio" name="mode" value="draw" checked /><span>{t.modeDraw}</span></label>
-    <label><input type="radio" name="mode" value="turns" /><span>{t.modeTurns}</span></label>
-    <label><input type="radio" name="mode" value="ranking" /><span>{t.modeRanking}</span></label>
-  </fieldset>
 
   <div class="people-summary">
     <p id="people-summary-text" class="label"></p>
