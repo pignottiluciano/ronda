@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  inListOrder,
   cancelSession, clearDraft, draftOrder, drawDraft, emptyTurns, finish, handOver, hidesNext, moveDraft, nextId, parseTurnsStore, pause, queue, rankPercents, ranking, removeSession, resetSessions,
   setAbsent, setBudgetMinutes, setMinDays, setOrder, setReveal, speak, spokenMs, startSession, syncPeople,
 } from '../src/lib/turns.ts';
@@ -126,9 +127,9 @@ test('parsing keeps valid lists, drops broken ones and ids that no list has any 
 });
 
 test('what a list reveals is off by default, is kept when parsed and falls back to off when missing or broken', () => {
-  assert.deepEqual(emptyTurns().reveal, { nextOnPage: false, nextOnFloat: false, draft: false });
+  assert.deepEqual(emptyTurns().reveal, { nextOnPage: false, nextOnFloat: false, draft: false, podium: false });
   const on = setReveal(setReveal(emptyTurns(), 'nextOnFloat', true), 'draft', true);
-  assert.deepEqual(on.reveal, { nextOnPage: false, nextOnFloat: true, draft: true });
+  assert.deepEqual(on.reveal, { nextOnPage: false, nextOnFloat: true, draft: true, podium: false });
   const parsed = (value) => parseTurnsStore(JSON.parse(JSON.stringify({ L1: value })), ['L1']).L1;
   assert.deepEqual(parsed(on).reveal, on.reveal);
   const { reveal: _gone, ...old } = on; // saved before the setting existed
@@ -263,4 +264,9 @@ test('the drawn order is dropped when the way of ordering changes, and old saves
   assert.equal(clearDraft(t).draft, null);
   const { draft: _none, ...old } = emptyTurns();
   assert.equal(parseTurnsStore({ L: old }, ['L']).L.draft, null);
+});
+
+test('the neutral view follows the list, not who spoke less, and skips people without a row', () => {
+  const rows = [{ personId: 'c' }, { personId: 'a' }];
+  assert.deepEqual(inListOrder(rows, [{ id: 'a' }, { id: 'b' }, { id: 'c' }]).map((r) => r.personId), ['a', 'c']);
 });

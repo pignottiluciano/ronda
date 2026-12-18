@@ -10,6 +10,7 @@ Ronda is a static Astro site with no backend. Everything the user creates lives 
 src/
   pages/index.astro      Spanish version (/); pages/en/index.astro is the English one
   pages/documentation.astro  Help page in Spanish (/documentation/); pages/en/documentation.astro is the English one
+  pages/privacy.astro    Privacy page in Spanish (/privacy/); pages/en/privacy.astro is the English one. Both use components/Privacy.astro, which holds both texts
   pages/sw.js.ts         Serves the service worker as /sw.js, stamped with a build version
   layouts/Base.astro     Shared shell: head (theme and language before paint, SEO) and header with the settings menu (gear), given each page's path in both languages
   components/Home.astro  The app page; takes the language as a prop and puts the panels together
@@ -68,7 +69,7 @@ Everything is in `localStorage`. Values read back are validated by the same pars
 | `ronda.theme` | `system`, `light` or `dark`. |
 | `ronda.screen` | `off` when the person turned off keeping the screen on while someone speaks; anything else (or missing) means on. |
 | `ronda.cat` | `on` when the person turned on the cat and the bomb; anything else (or missing) means off. |
-| `ronda.lang` | `es` or `en`, the last language chosen with the switch. Only an explicit choice redirects, to the same page in that language (`/` ↔ `/en/`, `/documentation/` ↔ `/en/documentation/`). |
+| `ronda.lang` | `es` or `en`, the last language chosen with the switch. Only an explicit choice redirects, to the same page in that language (`/` ↔ `/en/`, `/documentation/` ↔ `/en/documentation/`, `/privacy/` ↔ `/en/privacy/`). |
 | `ronda.preferences.v1` | Legacy single list. Read once and moved into `ronda.lists.v1`. |
 | `ronda.timer.v1` | Legacy general timer. Removed on load. |
 | `sessionStorage` `ronda.notice` | One message shown after the page reloads following an import. |
@@ -80,8 +81,8 @@ Limits: names are trimmed and cut to 40 characters, unique per list ignoring cas
 ```ts
 {
   budgetMs: number,        // the time each person gets; the same for everyone (1 to 60 min, 5 by default)
-  reveal: { nextOnPage, nextOnFloat, draft: boolean }, // what the list shows that it keeps back (all false by default): who is next on the page (drawn order), who is next in the floating window, the drawn order unfolded. Older data without it reads as all off
-  minDays: number,         // days needed to appear in the ranking (1 to 99, 1 by default)
+  reveal: { nextOnPage, nextOnFloat, draft, podium: boolean }, // what the list shows that it keeps back (all false by default): who is next on the page (drawn order), who is next in the floating window, the drawn order unfolded, Participation as a ranking. Older data without it reads as all off
+  minDays: number,         // days needed to appear in Participation (1 to 99, 1 by default)
   absent: string[],        // person ids not here today
   sessions: Session[],     // finished days: { id, endedAt, budgetMs, entries: [{ personId, name, spokenMs, absent }] }
   current: CurrentSession | null // the day in progress
@@ -92,13 +93,15 @@ Limits: names are trimmed and cut to 40 characters, unique per list ignoring cas
 - Each entry keeps the **name as it was that day**, so history still reads right after a rename or after removing someone from the list.
 - Budgets can only change between days. A day keeps the budget it started with.
 
-## The ranking
+## Participation (the ranking)
+
+On screen it is called Participation; the code keeps the name `ranking`.
 
 Computed by `ranking()` in `src/lib/turns.ts` from the saved days:
 
 1. For each person, add the time they spoke and the budget of every day they were **present**. A day marked absent is skipped, so missing a day neither helps nor hurts.
 2. Score = spoken ÷ budget. Going over the budget counts the real time, so the score can pass 100%.
-3. Sort ascending: the lowest score (who spoke least, on average) wins. Ties share a position and the next one skips (1, 1, 3).
+3. Sort ascending, lowest score first. Ties share a position and the next one skips (1, 1, 3). The screen and the image show this order, the places and the podium only with `reveal.podium`; otherwise `inListOrder()` puts people back in the order of the list, with no places.
 4. People with fewer days than `minDays` are listed apart as having too little data.
 5. People who never attended, or who left the list, are not shown. Their days stay in the history.
 
@@ -155,7 +158,7 @@ When the format changes, raise `BACKUP_VERSION` and keep reading the old one.
 
 `src/sw/worker.js` is served as `/sw.js` by `src/pages/sw.js.ts`, which stamps a version into the cache name on every build so the old cache is dropped.
 
-- On install it fetches `/`, `/en/`, `/documentation/` and `/en/documentation/`, reads the `/_astro/…` assets they link, then reads those scripts for the chunks they import (`./x.js`, also the lazy ranking and backup chunks), and caches all of it. A page links only its entry script, so without that second step the shared chunks would be missing offline. Cached assets are matched with `ignoreVary`, since module scripts send an `Origin` header the install fetch did not.
+- On install it fetches `/`, `/en/`, `/documentation/`, `/en/documentation/`, `/privacy/` and `/en/privacy/`, reads the `/_astro/…` assets they link, then reads those scripts for the chunks they import (`./x.js`, also the lazy ranking and backup chunks), and caches all of it. A page links only its entry script, so without that second step the shared chunks would be missing offline. Cached assets are matched with `ignoreVary`, since module scripts send an `Origin` header the install fetch did not.
 - Navigations go network first, so a new deploy shows up right away; the cached page is the offline fallback.
 - It is registered **only in production builds** (`import.meta.env.PROD`), so in dev a cache never hides your changes.
 

@@ -2,7 +2,7 @@
 // turns.ts owns the stored data and hands it over through `RankingHost`.
 import { $, t } from './dom';
 import type { SavedList } from '../lib/lists';
-import { MAX_MIN_DAYS, PODIUM_MIN_DAYS, rankPercents, ranking, removeSession, resetSessions, setMinDays, type ListTurns, type Ranking, type Session } from '../lib/turns';
+import { MAX_MIN_DAYS, PODIUM_MIN_DAYS, inListOrder, rankPercents, ranking, removeSession, resetSessions, setMinDays, type ListTurns, type Ranking, type Session } from '../lib/turns';
 import { confirmAction } from './confirm';
 import { canCopyImage, canShareImageFile, copyImage, downloadBlob, shareImage } from './share';
 import { MAX_IMAGE_ROWS, renderRankingImage } from './share-image';
@@ -22,10 +22,12 @@ export function initRanking(host: RankingHost) {
   const empty = $('rank-empty');
   const body = $('rank-body');
   const meta = $('rank-meta');
+  const how = $('rank-how');
   const podium = $('podium');
   const early = $('rank-early');
   const none = $('rank-none');
   const table = $('rank-scroll'); // the scrollable wrapper of the table: hiding it hides both
+  const grid = $('rank-table');
   const rows = $('rank-rows');
   const few = $('rank-few');
   const fewHint = $('rank-few-hint');
@@ -119,15 +121,16 @@ export function initRanking(host: RankingHost) {
     );
   }
 
-  function prepareImage(list: SavedList, rk: Ranking, turns: ListTurns, percent: Map<string, string>) {
+  function prepareImage(list: SavedList, rk: Ranking, turns: ListTurns, percent: Map<string, string>, podiumShown: boolean) {
     if (rk.rows.length === 0) return null;
     const shown = rk.rows.slice(0, MAX_IMAGE_ROWS);
     const last = turns.sessions.at(-1);
     const image = renderRankingImage({
       title: list.name,
-      subtitle: t.imageSubtitle,
+      subtitle: turns.reveal.podium ? t.imageSubtitlePodium : t.imageSubtitle,
       dateLabel: last ? dayFormat.format(new Date(last.endedAt)) : '',
-      rows: shown.map((row) => ({ position: row.position, name: row.name, percent: percent.get(row.personId) ?? '', days: t.imageDays(row.days) })),
+      podium: podiumShown,
+      rows: shown.map((row) => ({ position: turns.reveal.podium ? row.position : null, name: row.name, percent: percent.get(row.personId) ?? '', days: t.imageDays(row.days) })),
       more: rk.rows.length > shown.length ? t.imageMore(rk.rows.length - shown.length) : null,
       footer: location.host,
     });
@@ -150,14 +153,18 @@ export function initRanking(host: RankingHost) {
       return;
     }
 
-    const rk = ranking(turns, list.people);
+    const ranked = turns.reveal.podium;
+    const sorted = ranking(turns, list.people);
+    const rk = ranked ? sorted : { rows: inListOrder(sorted.rows, list.people), fewData: inListOrder(sorted.fewData, list.people) };
+    how.textContent = ranked ? t.rankHowPodium : t.rankHow;
+    grid.dataset.ranked = String(ranked); // the place column
     meta.textContent = t.rankMeta(turns.sessions.length, turns.minDays);
     none.hidden = rk.rows.length > 0;
     table.hidden = rk.rows.length === 0;
     const percents = rankPercents(rk.rows, lang);
     const percent = new Map(rk.rows.map((row, i) => [row.personId, percents[i]!]));
-    const podiumShown = turns.sessions.length >= PODIUM_MIN_DAYS;
-    early.hidden = podiumShown || rk.rows.length === 0;
+    const podiumShown = ranked && turns.sessions.length >= PODIUM_MIN_DAYS;
+    early.hidden = !ranked || podiumShown || rk.rows.length === 0;
     early.textContent = t.rankEarly(turns.sessions.length);
     renderPodium(podiumShown ? rk.rows.slice(0, 3) : [], percent);
     renderRows(rk.rows, percent, podiumShown);
@@ -165,7 +172,7 @@ export function initRanking(host: RankingHost) {
     fewHint.textContent = t.rankFewHint(turns.minDays);
     fewList.replaceChildren(...rk.fewData.map((row) => el('li', undefined, `${row.name} · ${t.imageDays(row.days)}`)));
     renderHistory(turns);
-    prepared = prepareImage(list, rk, turns, percent);
+    prepared = prepareImage(list, rk, turns, percent, podiumShown);
     shareButton.hidden = prepared === null || !shareable;
     copyButton.hidden = prepared === null || !copyable;
     downloadButton.hidden = prepared === null;

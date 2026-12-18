@@ -1,0 +1,80 @@
+---
+// The privacy page, in both languages. What visits record comes from Vercel's own page (linked below): check it there before changing a claim.
+import Base from '../layouts/Base.astro';
+import { messages, type Lang } from '../i18n/messages';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = messages[lang];
+const source = 'https://vercel.com/docs/analytics/privacy-policy';
+---
+
+<Base lang={lang} paths={{ es: '/privacy/', en: '/en/privacy/' }} title={t.privacyPageTitle} description={t.privacyDescription}>
+  <main class="doc">
+    <h1>{t.privacyTitle}</h1>
+    <p class="doc-lede">{t.privacyLede}</p>
+    {
+      lang === 'es' ? (
+        <>
+          <section>
+            <h2>Lo que cargás</h2>
+            <p>Los nombres, las listas, los tiempos y el historial se guardan <strong>solo en este navegador</strong>. Ronda no tiene cuentas ni una base de datos, y no los recibe.</p>
+            <ul>
+              <li>Quien use este mismo navegador y perfil puede verlos.</li>
+              <li>Salen de acá solo si vos exportás la copia de seguridad o compartís un resultado o una imagen.</li>
+              <li>Para borrarlos, eliminá la lista o borrá los datos de este sitio en el navegador.</li>
+            </ul>
+          </section>
+          <section>
+            <h2>Lo que se mide</h2>
+            <p>Usamos Vercel Web Analytics para contar visitas. No usa cookies de terceros y descarta la sesión de cada visitante a las 24 horas. De cada visita puede guardar:</p>
+            <ul>
+              <li>fecha y hora, página visitada y desde qué sitio llegaste;</li>
+              <li>ubicación aproximada (país, región y ciudad);</li>
+              <li>tipo de dispositivo, sistema operativo y navegador.</li>
+            </ul>
+            <p>No incluye nombres, listas ni tiempos. El detalle está en <a href={source}>la página de privacidad de Vercel Web Analytics</a> (en inglés).</p>
+          </section>
+          <section>
+            <h2>Dónde está alojada</h2>
+            <p>La página está en Vercel que, como cualquier servidor web, recibe los datos técnicos de la conexión (por ejemplo, la dirección IP) para poder mostrarla.</p>
+          </section>
+        </>
+      ) : (
+        <>
+          <section>
+            <h2>What you enter</h2>
+            <p>Names, lists, times and history are saved <strong>only in this browser</strong>. Ronda has no accounts and no database, and does not receive them.</p>
+            <ul>
+              <li>Anyone using this same browser and profile can see them.</li>
+              <li>They only leave if you export the backup or share a result or an image.</li>
+              <li>To delete them, delete the list or clear this site's data in the browser.</li>
+            </ul>
+          </section>
+          <section>
+            <h2>What is measured</h2>
+            <p>We use Vercel Web Analytics to count visits. It uses no third-party cookies and discards each visitor's session after 24 hours. For each visit it may store:</p>
+            <ul>
+              <li>date and time, the page visited and the site you came from;</li>
+              <li>approximate location (country, region and city);</li>
+              <li>device type, operating system and browser.</li>
+            </ul>
+            <p>It does not include names, lists or times. The details are in <a href={source}>Vercel Web Analytics' privacy page</a>.</p>
+          </section>
+          <section>
+            <h2>Where it is hosted</h2>
+            <p>The site is on Vercel which, like any web server, receives the technical data of the connection (for example, the IP address) in order to show it.</p>
+          </section>
+        </>
+      )
+    }
+    <a class="doc-back" href={lang === 'es' ? '/' : '/en/'}>← {t.docsBack}</a>
+  </main>
+
+  <script>
+    import '../scripts/settings';
+    import '../scripts/pwa';
+  </script>
+</Base>

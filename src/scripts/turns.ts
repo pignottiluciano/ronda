@@ -360,7 +360,7 @@ export function initTurns(host: TurnsHost) {
 
   // ---- Settings (the gear in the header): what this list reveals, and the screen lock ----
 
-  const revealSwitches = { nextOnFloat: $<HTMLInputElement>('set-float'), nextOnPage: $<HTMLInputElement>('set-page'), draft: $<HTMLInputElement>('set-draft') };
+  const revealSwitches = { nextOnFloat: $<HTMLInputElement>('set-float'), nextOnPage: $<HTMLInputElement>('set-page'), draft: $<HTMLInputElement>('set-draft'), podium: $<HTMLInputElement>('set-podium') };
   const screenSwitch = $<HTMLInputElement>('set-screen');
   const catSwitch = $<HTMLInputElement>('set-cat');
   $('set-float-row').hidden = !floatSupported(); // there is no floating window to configure in this browser

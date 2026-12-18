@@ -27,12 +27,17 @@ html, body { width: 1200px; height: 630px; overflow: hidden; font-family: "Figtr
 .c h3 { margin-top: 40px; font-family: "Fraunces", serif; font-weight: 500; font-size: 76px; line-height: 1.05; letter-spacing: -0.03em; }
 .c h3 em { font-style: italic; }
 .c .sub { margin-top: 20px; font-size: 30px; opacity: 0.9; }
-.groups { display: grid; gap: 20px; }
-.g { background: var(--surface); color: var(--ink); border-radius: 24px; padding: 24px 32px 28px; }
-.g header { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 14px; border-bottom: 2px solid var(--line); }
-.g b { font-family: "Fraunces", serif; font-size: 36px; font-weight: 600; color: var(--accent); letter-spacing: -0.02em; }
-.g small { font-size: 24px; color: var(--muted); }
-.g ul { list-style: none; padding: 0; margin-top: 14px; font-size: 30px; display: flex; gap: 12px 28px; flex-wrap: wrap; }
+.stage { display: grid; gap: 20px; }
+.now, .row { background: var(--surface); color: var(--ink); border-radius: 24px; }
+.now { padding: 28px 32px 32px; }
+.now small { font-size: 22px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: oklch(0.5 0.12 150); }
+.now .clock { font-size: 112px; font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.now .who { display: flex; align-items: baseline; gap: 14px; font-size: 26px; color: var(--muted); }
+.now b { font-family: "Fraunces", serif; font-size: 38px; font-weight: 600; color: var(--ink); }
+.bar { height: 12px; margin-top: 20px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar i { display: block; width: 55%; height: 100%; border-radius: 99px; background: oklch(0.6 0.13 150); }
+.row { display: flex; justify-content: space-between; padding: 16px 32px; font-size: 28px; font-weight: 600; }
+.row span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
 
 </style>
 </head>
@@ -44,15 +49,16 @@ html, body { width: 1200px; height: 630px; overflow: hidden; font-family: "Figtr
     <h3 data-k="title"></h3>
     <p class="sub" data-k="sub"></p>
   </div>
-  <div class="groups">
-    <div class="g"><header><b data-k="g1"></b><small data-k="size"></small></header><ul><li>Diego</li><li>Ana</li><li>Irene</li></ul></div>
-    <div class="g"><header><b data-k="g2"></b><small data-k="size"></small></header><ul><li>Carla</li><li>Facundo</li><li>Bruno</li></ul></div>
+  <div class="stage">
+    <div class="now"><small data-k="now"></small><div class="clock">02:45</div><div class="who"><b>Ana</b><span data-k="of"></span></div><div class="bar"><i></i></div></div>
+    <div class="row"><span>Bruno</span><span>05:00</span></div>
+    <div class="row"><span>Carla</span><span>05:00</span></div>
   </div>
 </div>
 <script>
 const T = {
-  es: { title: 'Armá grupos <em>en un toque.</em>', sub: 'Pegá la lista y sorteá.', g1: 'Grupo 1', g2: 'Grupo 2', size: '3 integrantes' },
-  en: { title: 'Build groups <em>in a snap.</em>', sub: 'Paste the list and draw.', g1: 'Group 1', g2: 'Group 2', size: '3 members' },
+  es: { title: 'El mismo tiempo <em>para todos.</em>', sub: 'Turnos con reloj para reuniones.', now: 'Habla ahora', of: 'de 05:00' },
+  en: { title: 'Equal time <em>for everyone.</em>', sub: 'Timed turns for meetings.', now: 'Speaking now', of: 'of 05:00' },
 };
 const t = T[new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'es'];
 for (const el of document.querySelectorAll('[data-k]')) el.innerHTML = t[el.dataset.k];

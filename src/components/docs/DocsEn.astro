@@ -11,7 +11,7 @@ import Icon from '../Icon.astro';
     <li><a href="#draw">Draw</a></li>
     <li><a href="#turns">Turns</a></li>
     <li><a href="#meeting">During the meeting</a></li>
-    <li><a href="#ranking">Ranking</a></li>
+    <li><a href="#ranking">Participation</a></li>
     <li><a href="#data">Your data</a></li>
     <li><a href="#more">More</a></li>
   </ol>
@@ -41,7 +41,7 @@ import Icon from '../Icon.astro';
 
 <section id="turns" aria-labelledby="turns-h">
   <h2 id="turns-h">Turns</h2>
-  <p>For meetings where one person speaks at a time. Switch them on or off per list with <Icon name="clock" label="clock" />, next to the list name. Your first list starts with them on; switch them off and only the draw remains. With turns, the title of the right column is two tabs: <b>Turns</b> and <b>Ranking</b>.</p>
+  <p>For meetings where one person speaks at a time. Switch them on or off per list with <Icon name="clock" label="clock" />, next to the list name. Your first list starts with them on; switch them off and only the draw remains. With turns, the title of the right column is two tabs: <b>Turns</b> and <b>Participation</b>.</p>
   <h3>Before you start</h3>
   <ul>
     <li><strong>Time per person:</strong> the same for everyone, 1 to 60 minutes.</li>
@@ -59,30 +59,31 @@ import Icon from '../Icon.astro';
     <li><b>Next</b> hands the floor to the next person, with the clock stopped until they tap <b>Start talking</b>.</li>
     <li>Tapped by mistake? After <b>Next</b>, tapping someone or finishing the day, <b>Undo</b> shows for a few seconds and puts everything back.</li>
     <li>Tap anyone to give them the floor right away.</li>
-    <li>Going over keeps the clock running in red as <strong>+m:ss</strong>. It never cuts anyone off and makes no sound.</li>
-    <li><b>Show the cat and the bomb</b>, in <b>Settings</b>, adds a cat next to the clock that tries to defuse a bomb and gets more nervous as the time runs down. If the person finishes in time, <b>Next</b> stops the clock, the cat cuts the wire and only then the floor passes (tap it again to skip); if they go over, the bomb goes off and the cat ends up singed. It's just a joke: it changes neither the time nor the ranking.</li>
+    <li>When the time is up, the clock keeps running in red as <strong>+m:ss</strong>: that is <b>Extra time</b>. It never cuts anyone off and makes no sound.</li>
+    <li><b>Show the cat and the bomb</b>, in <b>Settings</b>, adds a cat next to the clock that tries to defuse a bomb and gets more nervous as the time runs down. If the person finishes in time, <b>Next</b> stops the clock, the cat cuts the wire and only then the floor passes (tap it again to skip); if they go over, the bomb goes off and the cat ends up singed. It's just a joke: it changes neither the time nor participation.</li>
   </ul>
   <h3>Keyboard shortcuts</h3>
   <p><kbd>Space</kbd> starts, pauses or resumes the clock. <kbd>→</kbd> passes the floor.</p>
   <h3>Floating window</h3>
   <p>In Chrome and Edge on a computer, <b>Float</b> keeps the clock in a small window on top of everything, so you can switch tabs or apps. It doesn't show who is next, unless you turn that on in <b>Settings</b>.</p>
-  <p>At the end, <b>Finish and save the day</b> adds it to the ranking. <b>Discard day</b> throws it away.</p>
+  <p>At the end, <b>Finish and save the day</b> adds it to <b>Participation</b>. <b>Discard day</b> throws it away.</p>
   <p class="doc-tip">The screen stays on while someone speaks. Reloading the page keeps the clock right. On a phone, during the day the clock and the turns sit at the top; the list tabs and the modes come back when you finish or discard the day.</p>
 </section>
 
 <section id="ranking" aria-labelledby="ranking-h">
-  <h2 id="ranking-h">Ranking</h2>
-  <p>From the saved days, Ronda shows <strong>who spoke less on average</strong>: the share of their time each person used, counting only the days they came. Missing a day neither helps nor hurts.</p>
+  <h2 id="ranking-h">Participation</h2>
+  <p>From the saved days, Ronda shows <strong>how much of their time each person used, on average</strong>, in the order of the list and counting only the days they came. Missing a day neither helps nor hurts.</p>
   <ul>
-    <li>Set the <b>minimum days</b> to enter the ranking.</li>
-    <li><b>History</b> shows each day with its time, who was there, how long it took and how many went over. With <b>Edit</b> you can delete one day; <b>Reset score</b> deletes them all.</li>
-    <li><b>Copy</b>, <b>download</b> or <b>share image</b> gives you the podium ready to send.</li>
+    <li>Set the <b>minimum days</b> to appear in the table.</li>
+    <li><b>History</b> shows each day with its time, who was there, how long it took and how many people used extra time. With <b>Edit</b> you can delete one day; <b>Delete history</b> deletes them all.</li>
+    <li><b>Copy</b>, <b>download</b> or <b>share image</b> gives you the table ready to send.</li>
+    <li><b>Show the podium</b>, in <b>Settings</b>, sorts people by who used the least time and, from the third saved day, adds a podium. It is off by default.</li>
   </ul>
 </section>
 
 <section id="data" aria-labelledby="data-h">
   <h2 id="data-h">Your data</h2>
-  <p>Everything is saved <strong>only in this browser</strong>. Nothing is sent anywhere and there is no account.</p>
+  <p>Names, lists and times are saved <strong>only in this browser</strong>, and there is no account. Only visits to the page are measured, anonymously: see <a href="/en/privacy/">Privacy</a>.</p>
   <p>To keep it safe or move it to another device, <b>Backup</b> is at the bottom of the page: <b>Export</b> downloads a file and <b>Import</b> loads it back. Before importing it shows what will change, and it never deletes lists.</p>
   <p class="doc-tip">Clearing your browser data deletes your lists. Export a copy now and then.</p>
 </section>
@@ -90,7 +91,7 @@ import Icon from '../Icon.astro';
 <section id="more" aria-labelledby="more-h">
   <h2 id="more-h">More</h2>
   <ul>
-    <li><strong>Settings:</strong> the gear at the top right. <b>This list</b> (only when it has turns): <b>Show who is next in the floating window</b> (only if your browser can float), <b>Show who is next on the page</b> and <b>Open the drawn order to review it</b>; all off by default, and each list keeps its own. The last two only apply with a drawn order. <b>General</b>: <b>Keep the screen on</b> (while someone speaks), <b>Show the cat and the bomb</b> (off by default), theme and language. Changes apply right away.</li>
+    <li><strong>Settings:</strong> the gear at the top right. <b>This list</b> (only when it has turns): <b>Show who is next in the floating window</b> (only if your browser can float), <b>Show who is next on the page</b>, <b>Open the drawn order to review it</b> (these two only apply with a drawn order) and <b>Show the podium</b>; all off by default, and each list keeps its own. <b>General</b>: <b>Keep the screen on</b> (while someone speaks), <b>Show the cat and the bomb</b> (off by default), theme and language. Changes apply right away.</li>
     <li><strong>Theme:</strong> system, light or dark, in <b>Settings</b>.</li>
     <li><strong>Language:</strong> ES or EN, in <b>Settings</b>.</li>
     <li><strong>Install:</strong> from your browser menu ("Add to Home Screen" or "Install app"). After the first visit it works offline.</li>

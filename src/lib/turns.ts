@@ -40,6 +40,7 @@ export interface Reveal {
   nextOnPage: boolean; // with a drawn order, who is next (the "Next" button and the rows)
   nextOnFloat: boolean; // in the floating window, whatever the order
   draft: boolean; // the drawn order opens unfolded
+  podium: boolean; // Participation as a ranking: podium, places and sorted by time used
 }
 
 export interface ListTurns {
@@ -62,7 +63,7 @@ const elapsed = (since: number, now: number) => Math.max(0, now - since);
 export const emptyTurns = (): ListTurns => ({
   budgetMs: DEFAULT_BUDGET_MINUTES * MINUTE,
   order: 'draw',
-  reveal: { nextOnPage: false, nextOnFloat: false, draft: false },
+  reveal: { nextOnPage: false, nextOnFloat: false, draft: false, podium: false },
   minDays: 1,
   draft: null,
   absent: [],
@@ -292,6 +293,11 @@ export function ranking(turns: ListTurns, people: readonly { id: string; name: s
   return { rows, fewData: all.filter((r) => r.days < minDays).sort(byScore) };
 }
 
+/** The neutral view: people in the order of the list, so the table does not say who spoke more or less. */
+export function inListOrder<T extends { personId: string }>(rows: readonly T[], people: readonly { id: string }[]): T[] {
+  return people.flatMap((p) => rows.find((r) => r.personId === p.id) ?? []);
+}
+
 /** Days saved before the podium is worth showing: one day says nothing yet. */
 export const PODIUM_MIN_DAYS = 3;
 
@@ -353,7 +359,7 @@ function parseListTurns(v: unknown): ListTurns | null {
   const draft = v.current === null && isStrings(v.draft) ? v.draft : null;
   const reveal = isRecord(v.reveal) ? v.reveal : {};
   const flag = (key: keyof Reveal) => reveal[key] === true;
-  return { budgetMs: v.budgetMs, order, reveal: { nextOnPage: flag('nextOnPage'), nextOnFloat: flag('nextOnFloat'), draft: flag('draft') }, minDays: v.minDays as number, draft, absent: v.absent, sessions, current };
+  return { budgetMs: v.budgetMs, order, reveal: { nextOnPage: flag('nextOnPage'), nextOnFloat: flag('nextOnFloat'), draft: flag('draft'), podium: flag('podium') }, minDays: v.minDays as number, draft, absent: v.absent, sessions, current };
 }
 
 /** Keeps the valid lists, and only those in `listIds` when given (turn data of a deleted list goes away). */

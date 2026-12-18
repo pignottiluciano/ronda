@@ -124,6 +124,10 @@ const url = (l: Lang) => new URL(paths[l], Astro.site);
       </header>
 
       <slot />
+
+      <footer class="foot">
+        <a href={lang === 'es' ? '/privacy/' : '/en/privacy/'}>{t.privacyLink}</a>
+      </footer>
     </div>
 
     <slot name="after" />

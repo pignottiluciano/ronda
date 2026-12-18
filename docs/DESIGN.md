@@ -17,7 +17,7 @@ and quiet; motion only confirms state changes (who is speaking, time over, saved
 - **One accent, used for state.** Coral marks "now" (active speaker, active mode, primary action, filled ring). Never decoration.
 - **Numbers carry the meaning.** Every ring, bar and podium step has the value as text next to it; the graphic is secondary.
 - **Opt-in complexity.** Turns, ranking and history appear only on lists where the user turned them on. A list without turns looks exactly like today's.
-- **Neutral about who "wins".** The ranking says "speaks less"; no medals, trophies or shaming. Overtime is shown, not punished.
+- **Neutral about who "wins".** Participation shows the share of time used, in list order, with no places; "speaks less" first is the opt-in podium. No medals, trophies or shaming. Overtime is shown, not punished.
 - **Phone on a table.** The speaker's clock is readable from a distance (at least 3rem on mobile) and every control is at least 44px (2.75rem). Exception: the parts of a person badge are 32px (2rem) high (they sit in a wrapping box); the x, which deletes, keeps a 44px hit area through a pseudo-element, and the name button only edits (reversible).
 
 ## Color
@@ -84,7 +84,7 @@ only on lists with turns); editing (the name becomes an input in place). Name bu
 Enter adds, pasted lines add one badge each, duplicates and empty names are rejected with a hint, never silently.
 Labels: x is "Remove Ana"; the live region announces "Ana added" and "Ana removed".
 
-**Mode control.** Segmented control with three options (Draw, Turns, Ranking) built from native radio inputs, so
+**Mode control.** Segmented control with three options (Draw, Turns, Participation) built from native radio inputs, so
 keyboard and screen reader behavior is free. Shown only on lists with turns on; otherwise the list shows today's draw
 form with no control. The switch "Use turns" lives in the list tools next to rename and delete.
 
@@ -114,7 +114,7 @@ restores the order. Height caps at `min(60vh, 28rem)` with scroll for long lists
 Not chosen: a separate "Sort" mode on the badges (A: one more mode, far from where order matters) and tap-to-place (B: less
 obvious the first time).
 
-**Podium.** Shown from the third saved day (`PODIUM_MIN_DAYS`); before that, a note and the table alone, with no bold first row. The three lowest averages, lowest in the middle and tallest, Fraunces percentages inside the steps; fewer than
+**Podium.** Off by default (Settings, per list: "Show the podium"): in a company a public list of who spoke less reads as control, or as a nudge to stay quiet. When on, shown from the third saved day (`PODIUM_MIN_DAYS`); before that, a note and the table alone, with no bold first row. The three lowest averages, lowest in the middle and tallest, Fraunces percentages inside the steps; fewer than
 three people shows only those. Below it, the ranking table: position, name, bar plus percent, days present.
 People under the minimum days appear after the table under "Not enough data". Ties share a position.
 
@@ -122,15 +122,15 @@ People under the minimum days appear after the table under "Not enough data". Ti
 
 **Folded people (phones).** While a day is in progress the people box and the lede fold into one line, "5 participants · 1 not here" plus an Edit button, so the clock is on the first screen. Wide screens keep the box.
 
-**Ranking table.** Columns: position, person, average (bar plus text), days. Row of the first place in bold. Absent-only people are not ranked.
+**Participation table.** Columns: person, average (bar plus text), days, in list order. With the podium on: a position column first, lowest first, and the first place in bold. Absent-only people are not ranked.
 
-**Share image.** 1080x1350 (4:5) PNG made on a canvas: list name and date, podium, up to 10 table rows ("and N more"),
+**Share image.** 1080x1350 (4:5) PNG made on a canvas: list name and date, the podium only when the screen shows it, up to 10 table rows ("and N more"),
 Ronda mark at the bottom. Uses the light palette always (it leaves the app), Fraunces and Figtree, text at least 28px.
 
 ## Layout and responsive
 Breakpoint 900px = 56.25rem (existing). Below it everything stacks (the list first, then the right column); the badge box is
 full width. From 56.25rem the list column is `minmax(20rem, 25rem)` and the right column shows the selected mode; Ranking
-replaces Turns in that column rather than adding a third one. The mode control is the title of that column: two tabs, **Turns | Ranking**, in the heading face with an accent underline on the active one (Fraunces at `--t-xl`; the panels' own headings stay for screen readers). It moved there from a full-width segmented bar under the list text, which sat far from what it changes and cost a row; on a phone the tabs now come after the people box. Mock: `docs/pestanas.html`. The people of a day in progress are one list of rows on every width.
+replaces Turns in that column rather than adding a third one. The mode control is the title of that column: two tabs, **Turns | Participation**, in the heading face with an accent underline on the active one (Fraunces at `--t-xl`; the panels' own headings stay for screen readers). It moved there from a full-width segmented bar under the list text, which sat far from what it changes and cost a row; on a phone the tabs now come after the people box. Mock: `docs/pestanas.html`. The people of a day in progress are one list of rows on every width.
 Verify at 320, 375, 768 and 1280px, and with the text size at 125% and 150%: no horizontal scroll, 44px targets.
 
 ## Content
@@ -144,7 +144,7 @@ feature changes, update `DocsEs.astro` and `DocsEn.astro`. Not chosen: screensho
 The header is the brand, the help link and a gear. The gear opens the settings menu: a popover under the button from 640px (40rem), a sheet from the bottom under it. Under 40rem the help link moves into the menu, so the header is the brand and the gear. The menu has *This list* (named with the list, shown first and only when the list has turns) and *General* (screen lock, theme, language); switches apply at once, with no Save. Chosen from three mocks (`docs/ajustes.html`): the popover was the lightest; a dialog and a tabbed side panel were not chosen.
 
 ## Generic-tells review
-- Podium: kept because it makes the score scannable and is the base of the share image; there are no medals or confetti.
+- Podium: kept because it makes the score scannable and the share image can use it; it is opt-in, and there are no medals or confetti.
 - Rings: kept because time left per person is the core data; each has its number printed.
 - Pills and chips: kept because badges are the interaction (add, remove, edit); radius follows the 999px pill rule only for badges and mode pills.
 - Dark stage with a giant clock (proposal C): dropped. It inverted theme per screen and broke the "one theme per page" rule.

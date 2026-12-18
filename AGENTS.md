@@ -1,6 +1,6 @@
 # Ronda
 
-Static Astro site, no backend: draws an order or even groups from a list of names, and runs timed speaking turns with a ranking. Everything the user creates lives in their browser (`localStorage`). Spanish (`/`) and English (`/en/`). Live at <https://ronda-dusky.vercel.app>.
+Static Astro site, no backend: draws an order or even groups from a list of names, and runs timed speaking turns with each person's average use of their time (Participation). Everything the user creates lives in their browser (`localStorage`). Spanish (`/`) and English (`/en/`). Live at <https://ronda-dusky.vercel.app>.
 
 Read before working: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (code layout, stored data, offline) and [docs/DESIGN.md](docs/DESIGN.md) (tokens, look). What the app does: [README.md](README.md).
 
@@ -22,8 +22,9 @@ Read before working: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (code layout, 
 ## Product decisions (do not undo without asking)
 
 - No sound: the clock only changes color.
-- Going over time is never cut off or punished; it just counts. The cat and the bomb on the speaker card are a joke, not a penalty: silent, no text, no effect on time or ranking, and off by default.
-- No accounts, no backend, no data leaves the browser.
+- Going over time is never cut off or punished; it just counts. The cat and the bomb on the speaker card are a joke, not a penalty: silent, no text, no effect on time or averages, and off by default.
+- No accounts, no backend. Names, lists and times never leave the browser; only visits are measured (Vercel Web Analytics). Any new claim or tracker must match the privacy page (`Privacy.astro`).
+- Participation is neutral: list order, no places, no winner. The podium is an opt-in per list, off by default. Overtime is "Extra time", never a fault.
 - A drawn order is not shown during the day.
 
 ## When behavior changes

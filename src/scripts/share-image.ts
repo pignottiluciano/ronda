@@ -2,7 +2,7 @@
 // It always uses the light palette (hex values of the tokens in global.css): the picture leaves the app.
 
 export interface ImageRow {
-  position: number;
+  position: number | null; // null: the neutral view, with no places
   name: string;
   percent: string;
   days: string;
@@ -12,7 +12,8 @@ export interface ImageInput {
   title: string;
   subtitle: string;
   dateLabel: string;
-  rows: ImageRow[]; // best first; the first three go on the podium
+  podium: boolean; // the first three rows go on it
+  rows: ImageRow[]; // in the order of the table
   more: string | null; // "and 5 more", when rows were left out
   footer: string;
 }
@@ -92,7 +93,7 @@ export async function renderRankingImage(input: ImageInput): Promise<Blob> {
   const colWidth = (W - 2 * PAD - 48) / 3;
   const slotX = [PAD + colWidth + 24, PAD, PAD + 2 * (colWidth + 24)];
   const baseY = 760;
-  input.rows.slice(0, 3).forEach((row, index) => {
+  input.rows.slice(0, input.podium ? 3 : 0).forEach((row, index) => {
     const x = slotX[index]!;
     const first = row.position === 1;
     const stepHeight = row.position === 1 ? 220 : row.position === 2 ? 150 : 110;
@@ -129,9 +130,9 @@ export async function renderRankingImage(input: ImageInput): Promise<Blob> {
     ctx.textBaseline = 'alphabetic';
   });
 
-  // Everyone after the podium
-  const rest = input.rows.slice(3);
-  const top = baseY + 56;
+  // Everyone after the podium, or everyone
+  const rest = input.rows.slice(input.podium ? 3 : 0);
+  const top = input.podium ? baseY + 56 : 380;
   const rowHeight = 56;
   rest.forEach((row, i) => {
     const y = top + i * rowHeight;
@@ -145,10 +146,11 @@ export async function renderRankingImage(input: ImageInput): Promise<Blob> {
     ctx.textAlign = 'left';
     ctx.fillStyle = C.muted;
     ctx.font = `700 30px ${body}`;
-    ctx.fillText(String(row.position), PAD, baseline);
+    const indent = row.position === null ? 0 : 80;
+    if (row.position !== null) ctx.fillText(String(row.position), PAD, baseline);
     ctx.fillStyle = C.ink;
     ctx.font = `600 30px ${body}`;
-    ctx.fillText(fit(ctx, row.name, W - 2 * PAD - 80 - 300), PAD + 80, baseline);
+    ctx.fillText(fit(ctx, row.name, W - 2 * PAD - indent - 300), PAD + indent, baseline);
     ctx.textAlign = 'right';
     ctx.fillStyle = C.muted;
     ctx.font = `400 30px ${body}`;

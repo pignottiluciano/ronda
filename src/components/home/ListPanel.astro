@@ -10,7 +10,7 @@ const { t } = Astro.props;
 ---
 
 <section class="panel" aria-labelledby="list-name">
-  <h1 class="sr-only">{t.titleStart}{t.titleEm}</h1>
+  <h1 class="sr-only">{t.kicker}</h1>
   <div class="listname">
     <h2 id="list-name" class="list-title">{t.defaultListName(1)}</h2>
     <input id="list-name-input" class="list-title-input" maxlength="40" autocomplete="off" aria-label={t.listNameLabel} hidden />

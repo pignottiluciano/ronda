@@ -1,7 +1,7 @@
 {
   "name": "Ronda",
   "short_name": "Ronda",
-  "description": "Mezclá una lista para obtener un orden al azar o repartila en grupos parejos.",
+  "description": "Turnos con reloj para dailies y reuniones, con el mismo tiempo para cada persona.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
