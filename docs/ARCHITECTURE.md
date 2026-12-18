@@ -11,11 +11,12 @@ src/
   pages/index.astro      Spanish version (/); pages/en/index.astro is the English one
   pages/documentation.astro  Help page in Spanish (/documentation/); pages/en/documentation.astro is the English one
   pages/sw.js.ts         Serves the service worker as /sw.js, stamped with a build version
-  layouts/Base.astro     Shared shell: head (theme and language before paint, SEO) and header, given each page's path in both languages
+  layouts/Base.astro     Shared shell: head (theme and language before paint, SEO) and header with the settings menu (gear), given each page's path in both languages
   components/Home.astro  The app page; takes the language as a prop and puts the panels together
   components/home/       One component per panel: ListPanel, DrawResults, TurnsPanel, RankingPanel, DataSection, Dialogs
   components/Docs.astro  The help page; its text is in components/docs/DocsEs.astro and DocsEn.astro
   components/Icon.astro  An app icon inside running text (help page)
+  components/SettingSwitch.astro  One on/off row of the settings menu; home/ListSettings.astro is the menu's per-list section
   i18n/es.ts, en.ts      All text, one file per language (en is typed as `Messages`, so a missing key fails the build)
   i18n/messages.ts       Both languages for the pages at build time; the browser gets only its own (see scripts/home-*.ts)
   lib/                   Pure logic: no DOM, no storage, no clock of its own
@@ -23,6 +24,7 @@ src/
     lists.ts             Saved lists and their people; validates and migrates stored data
     turns.ts             The speaking-time day, absences, finishing a day, the ranking, stored-data validation
     clock.ts             mm:ss formatting (elapsed, and time remaining)
+    cat.ts               Which pose the cat takes for the share of time used, and when the bomb goes off
     backup.ts            Backup file format, validation and import rules
     icons.ts             The SVG icons, shared by the scripts, the page markup and the help page
   scripts/               Browser code: reads the clock, touches the DOM and storage
@@ -33,14 +35,17 @@ src/
     turns.ts             Turns UI, 250 ms tick, tab title, hooks the floating window and the wake lock
     tiles.ts             The day's rows: built from a <template>, rebuilt only when people, order or names change
     float.ts             Moves the "speaking now" card into a Picture-in-Picture window
+    cat.ts               The cat on the speaker card: sets `data-cat`, `--t` and the bomb's digits (cat.css animates); the choice to show it (`ronda.cat`)
     ranking.ts           Podium, table, history, minimum days, reset, share (loaded by turns.ts the first time Ranking opens)
     share-image.ts       Draws the ranking as a 4:5 PNG on a canvas
     share.ts             System share sheet, copy, file download
     backup.ts            Export and import UI (loaded by app.ts on the first click)
     storage.ts           Safe reads and writes of localStorage (also migrates the old single list)
-    theme.ts, confirm.ts, notify.ts, wakelock.ts, pwa.ts
+    settings.ts          The header's settings menu: anchoring under the gear and the theme preference
+    confirm.ts, notify.ts, pwa.ts
+    wakelock.ts          Screen lock while a turn runs, and the person's choice to keep it (`ronda.screen`)
   sw/worker.js           Service worker source
-  styles/global.css      Imports every style file in cascade order (keep it): base, panel, draw, turns, ranking, docs; then motion
+  styles/global.css      Imports every style file in cascade order (keep it): base, panel, draw, turns, cat, ranking, docs; then motion
   styles/*.css           One file per area; base.css holds the tokens
 tests/                   node:test for everything in src/lib
 ```
@@ -61,6 +66,8 @@ Everything is in `localStorage`. Values read back are validated by the same pars
 | `ronda.lists.v1` | `{ activeId, lists: [{ id, name, people: [{ id, name }], groups, turns }] }`. `turns` is the per-list opt-in flag. |
 | `ronda.turns.v1` | `{ [listId]: ListTurns }`, see below. |
 | `ronda.theme` | `system`, `light` or `dark`. |
+| `ronda.screen` | `off` when the person turned off keeping the screen on while someone speaks; anything else (or missing) means on. |
+| `ronda.cat` | `on` when the person turned on the cat and the bomb; anything else (or missing) means off. |
 | `ronda.lang` | `es` or `en`, the last language chosen with the switch. Only an explicit choice redirects, to the same page in that language (`/` ↔ `/en/`, `/documentation/` ↔ `/en/documentation/`). |
 | `ronda.preferences.v1` | Legacy single list. Read once and moved into `ronda.lists.v1`. |
 | `ronda.timer.v1` | Legacy general timer. Removed on load. |
@@ -73,6 +80,7 @@ Limits: names are trimmed and cut to 40 characters, unique per list ignoring cas
 ```ts
 {
   budgetMs: number,        // the time each person gets; the same for everyone (1 to 60 min, 5 by default)
+  reveal: { nextOnPage, nextOnFloat, draft: boolean }, // what the list shows that it keeps back (all false by default): who is next on the page (drawn order), who is next in the floating window, the drawn order unfolded. Older data without it reads as all off
   minDays: number,         // days needed to appear in the ranking (1 to 99, 1 by default)
   absent: string[],        // person ids not here today
   sessions: Session[],     // finished days: { id, endedAt, budgetMs, entries: [{ personId, name, spokenMs, absent }] }
@@ -140,6 +148,7 @@ When the format changes, raise `BACKUP_VERSION` and keep reading the old one.
 - The page's `<link>` and `<style>` elements and the `<html>` attributes (theme, language) are copied into the new window.
 - While floating, the 250 ms tick is started with the **floating window's** `setInterval`: a hidden tab gets its timers throttled, the floating window does not. The clock itself never depends on the tick (see "What is stored").
 - The window opens only from a click, in a secure context (HTTPS or `localhost`), in Chrome or Edge on desktop. It does not exist in Safari or Firefox, and on a plain-HTTP address such as `http://192.168.x.x:4710`. In those cases the Float button is hidden.
+- The window asks for 320×230 with the cat and 320×170 without it; made shorter than 200 px it hides the cat. Moving the card restarts its CSS animations, so the cat's short scenes (explosion, cheer) end when the card moves: the resting pose is what shows on the other side.
 - It closes by itself when the day is finished or discarded.
 
 ## Offline (PWA)

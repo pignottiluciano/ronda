@@ -1,9 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
+import SettingSwitch from './SettingSwitch.astro';
 import DataSection from './home/DataSection.astro';
 import Dialogs from './home/Dialogs.astro';
 import DrawResults from './home/DrawResults.astro';
 import ListPanel from './home/ListPanel.astro';
+import ListSettings from './home/ListSettings.astro';
 import RankingPanel from './home/RankingPanel.astro';
 import TurnsPanel from './home/TurnsPanel.astro';
 import { messages, type Lang } from '../i18n/messages';
@@ -16,6 +18,10 @@ const t = messages[lang];
 ---
 
 <Base lang={lang} paths={{ es: '/', en: '/en/' }} title={t.pageTitle} description={t.description}>
+  <ListSettings t={t} slot="settings-list" />
+  <SettingSwitch slot="settings-general" id="set-screen" label={t.settingsScreen} hint={t.settingsScreenHint} />
+  <SettingSwitch slot="settings-general" id="set-cat" label={t.settingsCat} hint={t.settingsCatHint} />
+
   <nav class="tabs" aria-label={t.listsLabel}>
     <div id="tabs" class="tabs-scroll">
       <button type="button" class="tab" aria-current="true">{t.defaultListName(1)}<small>0</small></button>
@@ -25,9 +31,18 @@ const t = messages[lang];
 
   <main id="layout" class="layout" data-mode="draw">
     <ListPanel t={t} />
-    <DrawResults t={t} />
-    <TurnsPanel t={t} />
-    <RankingPanel t={t} />
+    <div class="stage">
+      {/* The mode switch is the title of the right column: Turns | Ranking (a list without turns has none). */}
+      <fieldset id="modes" class="modes" hidden>
+        <legend class="sr-only">{t.modeLabel}</legend>
+        <label><input type="radio" name="mode" value="draw" checked /><span>{t.modeDraw}</span></label>
+        <label><input type="radio" name="mode" value="turns" /><span>{t.modeTurns}</span></label>
+        <label><input type="radio" name="mode" value="ranking" /><span>{t.modeRanking}</span></label>
+      </fieldset>
+      <DrawResults t={t} />
+      <TurnsPanel t={t} />
+      <RankingPanel t={t} />
+    </div>
   </main>
 
   <DataSection t={t} />

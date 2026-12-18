@@ -2,6 +2,6 @@
 import { en } from '../i18n/en';
 import { start } from './app';
 import './pwa';
-import './theme';
+import './settings';
 
 start(en);

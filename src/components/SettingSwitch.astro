@@ -1,0 +1,14 @@
+---
+// One row of the settings menu: a label, an optional hint and an on/off switch. The whole row is the click target.
+interface Props {
+  id: string;
+  label: string;
+  hint?: string;
+}
+const { id, label, hint } = Astro.props;
+---
+
+<label class="set-row" for={id}>
+  <span class="set-text">{label}{hint && <small>{hint}</small>}</span>
+  <span class="sw"><input type="checkbox" role="switch" id={id} /><i aria-hidden="true"></i></span>
+</label>

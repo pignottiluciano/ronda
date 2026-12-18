@@ -5,16 +5,17 @@ import { formatClock, formatRemaining } from '../lib/clock';
 import { shuffle } from '../lib/draw';
 import type { SavedList } from '../lib/lists';
 import {
-  BUDGET_PRESETS, MAX_BUDGET_MINUTES, cancelSession, draftOrder, drawDraft, emptyTurns, finish, handOver, isValidBudgetMinutes, moveDraft,
-  nextId, pause, queue, setAbsent, setBudgetMinutes, setOrder, speak, spokenMs, startSession, syncPeople, type ListTurns, type TurnsStore,
+  BUDGET_PRESETS, LATE_SHARE, MAX_BUDGET_MINUTES, cancelSession, draftOrder, drawDraft, emptyTurns, finish, handOver, hidesNext, isValidBudgetMinutes, moveDraft,
+  nextId, pause, queue, setAbsent, setBudgetMinutes, setOrder, setReveal, speak, spokenMs, startSession, syncPeople, type ListTurns, type TurnsStore,
 } from '../lib/turns';
+import { catShown, createCat } from './cat';
 import { confirmAction } from './confirm';
 import { createFloat, floatSupported } from './float';
 import { createQueueEditor } from './queue-editor';
 import type { RankingView } from './ranking';
 import { readTurns, writeTurns } from './storage';
 import { createTiles, type TileState } from './tiles';
-import { holdScreen, releaseScreen } from './wakelock';
+import { holdScreen, releaseScreen, screenKept, setScreenKept } from './wakelock';
 
 export interface TurnsHost {
   list(): SavedList;
@@ -28,10 +29,6 @@ export interface TurnsHost {
 }
 
 type Mode = 'draw' | 'turns' | 'ranking';
-
-/** Share of the budget after which the clock and the bar turn amber: the last 20% is the time to wrap up. */
-const LATE_SHARE = 0.8;
-
 
 // Before the general timer was replaced by turns, it kept its state here.
 try {
@@ -70,7 +67,13 @@ export function initTurns(host: TurnsHost) {
   const announce = $('turns-announce');
   const pageTitle = document.title;
   const floatButton = $<HTMLButtonElement>('turns-float');
-  const float = createFloat({ card: now, slot: $('now-slot'), onChange: () => (render(), syncRuntime()) });
+  const cat = createCat(now);
+  const float = createFloat({
+    card: now,
+    slot: $('now-slot'),
+    height: () => (catShown() ? 230 : 170),
+    onChange: () => (cat.settle(), render(), syncRuntime()), // moving the card restarts its animations: no second explosion
+  });
 
   let store: TurnsStore = readTurns(host.listIds());
   const drawOption = modes.querySelector<HTMLElement>('input[value="draw"]')!.parentElement!;
@@ -103,8 +106,7 @@ export function initTurns(host: TurnsHost) {
     host.say('');
   }
 
-  function stepWithUndo(message: string, next: ListTurns, back: () => void = () => {}) {
-    const before = turns();
+  function stepWithUndo(message: string, next: ListTurns, back: () => void = () => {}, before: ListTurns = turns()) {
     update(next);
     const after = turns();
     undoFrom = after;
@@ -115,6 +117,24 @@ export function initTurns(host: TurnsHost) {
       update(before);
       host.absenceChanged(); // the step may have cleared today's absences (finishing a day does)
       host.say(t.undoDone);
+    });
+  }
+
+  // With the cat on, the wire is cut before the floor passes. The clock stops at the press; `state` is the turns as they wait for
+  // the scene to end, so if anything else changes them meanwhile the pass is dropped.
+  let passing: { state: ListTurns } | null = null;
+  const isPassing = () => passing !== null && passing.state === turns();
+
+  function afterCut(step: (before: ListTurns) => void) {
+    const before = turns(); // what Undo goes back to: the speaker's clock still running
+    if (!cat.canCut()) return step(before);
+    const state = pause(before, Date.now());
+    passing = { state };
+    update(state);
+    cat.cutWire(() => {
+      const go = isPassing();
+      passing = null;
+      if (go) step(before);
     });
   }
 
@@ -172,11 +192,11 @@ export function initTurns(host: TurnsHost) {
     custom.value = (BUDGET_PRESETS as readonly number[]).includes(minutes) ? '' : String(minutes);
     for (const radio of orderField.querySelectorAll<HTMLInputElement>('input')) radio.checked = radio.value === current.order;
     const review = reviewing(current);
-    // The drawn order stays folded, so nobody sees who opens or who follows. The list order is not a secret: open.
-    const view = `${listId()}:${review}`;
+    // The drawn order stays folded, so nobody sees who opens or who follows, unless the list reveals it. The list order is not a secret: open.
+    const view = `${listId()}:${review}:${current.reveal.draft}`;
     if (queueBox.dataset.view !== view) {
       queueBox.dataset.view = view;
-      queueFold.open = !review;
+      queueFold.open = !review || current.reveal.draft;
     }
     orderHint.textContent = current.order === 'list' ? t.queueHint : review ? t.queueHintDraft : t.turnsHintDraw;
     queueBox.hidden = current.order !== 'list' && !review;
@@ -197,8 +217,8 @@ export function initTurns(host: TurnsHost) {
   // Tiles are rebuilt when who is in the day changes; every tick only repaints them.
   function renderTiles(current: ListTurns) {
     const everyone = ids();
-    // A drawn order is not given away: the tiles follow the list, not the line.
-    const present = current.order === 'draw' ? everyone.filter((id) => !current.absent.includes(id)) : queue(current, everyone);
+    // A drawn order is not given away (unless the list reveals it): the tiles follow the list, not the line.
+    const present = hidesNext(current, false) ? everyone.filter((id) => !current.absent.includes(id)) : queue(current, everyone);
     const line = [...present, ...everyone.filter((id) => current.absent.includes(id))];
     tiles.show(line.map((id) => ({ id, name: nameOf(id) })));
   }
@@ -209,7 +229,8 @@ export function initTurns(host: TurnsHost) {
     if (!session) return;
     const budget = session.budgetMs;
     const up = nextId(current, ids());
-    const secret = current.order === 'draw'; // who is next stays hidden until they get the floor
+    const secret = hidesNext(current, false); // who is next stays hidden until they get the floor
+    const cutting = isPassing(); // the speaker is done, and the floor passes when the wire is cut
     let sum = 0;
     for (const id of tiles.ids()) {
       const ms = spokenMs(current, id, at);
@@ -219,7 +240,7 @@ export function initTurns(host: TurnsHost) {
       const running = active && session.activeSince !== null;
       const over = !away && ms > budget;
       const holding = active && !running && ms === 0; // has the floor, clock not started
-      const state: TileState = away ? 'absent' : running ? 'speaking' : holding ? 'holding' : active ? 'paused' : ms > 0 ? 'done' : id === up && !secret ? 'next' : 'waiting';
+      const state: TileState = away ? 'absent' : running ? 'speaking' : holding ? 'holding' : active && !cutting ? 'paused' : ms > 0 ? 'done' : id === up && !secret ? 'next' : 'waiting';
       // One clock for everyone, like the card: time left, and for someone who already spoke, time used.
       const left = !away && state !== 'done';
       const clock = over ? `+${formatClock(ms - budget)}` : left ? formatRemaining(ms, budget) : formatClock(ms);
@@ -240,24 +261,26 @@ export function initTurns(host: TurnsHost) {
     const activeMs = activeId ? spokenMs(current, activeId, at) : 0;
     const activeOver = activeMs > budget;
     const waiting = activeId !== null && session.activeSince === null && activeMs === 0; // has the floor, clock not started
-    now.dataset.state = activeId === null ? 'idle' : session.activeSince !== null ? 'speaking' : waiting ? 'waiting' : 'paused';
+    now.dataset.state = activeId === null ? 'idle' : session.activeSince !== null || cutting ? 'speaking' : waiting ? 'waiting' : 'paused';
     now.dataset.over = String(activeOver);
     now.dataset.late = String(activeId !== null && !activeOver && activeMs >= budget * LATE_SHARE);
-    const paused = activeId !== null && session.activeSince === null && !waiting;
-    nowLabel.textContent = activeId === null ? '' : waiting ? t.turnsUpNext : paused ? t.statePaused : t.turnsNow;
+    const paused = activeId !== null && session.activeSince === null && !waiting && !cutting;
+    nowLabel.textContent = activeId === null ? '' : waiting ? t.turnsUpNext : paused ? t.statePaused : cutting ? t.turnsInTime : t.turnsNow;
     nowName.textContent = activeId === null ? t.turnsNobody : nameOf(activeId);
     nowClock.textContent = formatRemaining(activeMs, budget);
+    cat.paint({ turn: `${session.startedAt}:${activeId}`, spokenMs: activeMs, budgetMs: budget, running: session.activeSince !== null, clock: nowClock.textContent });
     nowOf.textContent = t.turnsOf(formatClock(budget));
     barFill.style.transform = `scaleX(${activeOver ? 1 : Math.max(0, 1 - activeMs / budget)})`; // drains as the time goes; full and red once over
     pauseButton.hidden = activeId === null;
-    const act = session.activeSince !== null ? 'pause' : waiting ? 'go' : 'resume';
+    pauseButton.disabled = cutting;
+    const act = session.activeSince !== null || cutting ? 'pause' : waiting ? 'go' : 'resume';
     const actLabel = { pause: t.turnsPause, go: t.turnsGo, resume: t.turnsResume }[act];
     pauseButton.dataset.act = act;
     pauseButton.setAttribute('aria-label', actLabel);
     pauseButton.title = actLabel;
     nextButton.dataset.quiet = String(waiting || paused); // the clock is the next press, so passing the floor steps back
-    // The floating window is what gets shown around: it never says who is next, whatever the order.
-    const upName = up === null || secret || float.isOpen() ? undefined : nameOf(up);
+    // The button is in one place at a time, the page or the floating window (which is what gets shown around): each hides the name by its own setting.
+    const upName = up === null || hidesNext(current, float.isOpen()) ? undefined : nameOf(up);
     const nextText = up === null ? t.turnsAllSpoke : activeId === null ? t.turnsBegin(upName) : t.turnsNext(upName);
     nextLabel.textContent = nextText;
     nextButton.title = nextText; // a long name is cut to two lines on the button
@@ -291,7 +314,7 @@ export function initTurns(host: TurnsHost) {
     if (running && !ticker) {
       ticker = { win: host, id: host.setInterval(() => (mode === 'turns' || float.isOpen() ? paint(Date.now()) : syncTitleOnly()), 250) };
     }
-    if (running) void holdScreen();
+    if (running && screenKept()) void holdScreen();
     else releaseScreen();
     if (!running) document.title = pageTitle;
   }
@@ -327,12 +350,37 @@ export function initTurns(host: TurnsHost) {
       paint(Date.now());
     }
     floatButton.hidden = !floatSupported() || !session;
+    renderSettings(current);
     const floatLabel = float.isOpen() ? t.floatBack : t.floatOpen;
     floatButton.setAttribute('aria-label', floatLabel);
     floatButton.title = floatLabel;
     if (mode === 'ranking') void renderRanking();
     syncRuntime();
   }
+
+  // ---- Settings (the gear in the header): what this list reveals, and the screen lock ----
+
+  const revealSwitches = { nextOnFloat: $<HTMLInputElement>('set-float'), nextOnPage: $<HTMLInputElement>('set-page'), draft: $<HTMLInputElement>('set-draft') };
+  const screenSwitch = $<HTMLInputElement>('set-screen');
+  const catSwitch = $<HTMLInputElement>('set-cat');
+  $('set-float-row').hidden = !floatSupported(); // there is no floating window to configure in this browser
+
+  function renderSettings(current: ListTurns) {
+    $('settings-list').hidden = !host.list().turns; // without turns there is nothing of the list to set
+    $('settings-list-name').textContent = host.list().name;
+    for (const [key, input] of Object.entries(revealSwitches)) input.checked = current.reveal[key as keyof typeof current.reveal];
+    revealSwitches.nextOnPage.disabled = current.order === 'list'; // the list order is already in plain view
+    revealSwitches.draft.disabled = current.order === 'list';
+    screenSwitch.checked = screenKept();
+    catSwitch.checked = catShown();
+  }
+
+  for (const [key, input] of Object.entries(revealSwitches)) {
+    input.addEventListener('change', () => update(setReveal(turns(), key as keyof typeof revealSwitches, input.checked)));
+  }
+  $('settings-menu').addEventListener('beforetoggle', () => renderSettings(turns())); // a rename does not render the turns: catch up on open
+  screenSwitch.addEventListener('change', () => (setScreenKept(screenSwitch.checked), syncRuntime()));
+  catSwitch.addEventListener('change', () => cat.show(catSwitch.checked));
 
   const editPeople = $<HTMLButtonElement>('people-edit');
   function setEditing(on: boolean) {
@@ -433,7 +481,8 @@ export function initTurns(host: TurnsHost) {
     const id = item.dataset.id!;
     if ((event.target as Element).closest('.tile-away')) return toggleAbsent(id);
     const next = speak(turns(), id, Date.now());
-    if (next !== turns()) stepWithUndo(t.turnsSpeaking(nameOf(id)), next);
+    if (next === turns()) return;
+    stepWithUndo(t.turnsSpeaking(nameOf(id)), next);
   });
 
   // Space starts, pauses or resumes the clock; the right arrow passes the floor. Never while typing or on a focused control,
@@ -445,7 +494,7 @@ export function initTurns(host: TurnsHost) {
     if (!key || key.closest('[hidden]') || (event.target as Element).closest('input, textarea, select, button, a, summary, dialog, [contenteditable]')) return;
     if (key === nextButton && nextId(turns(), ids()) === null) return;
     event.preventDefault();
-    key.click();
+    if (!event.repeat) key.click(); // holding the key down is one press
   }
   document.addEventListener('keydown', onKey);
 
@@ -474,20 +523,21 @@ export function initTurns(host: TurnsHost) {
   });
 
   nextButton.addEventListener('click', () => {
+    if (isPassing()) return cat.settle(); // pressed again: skip the rest of the scene
     const up = nextId(turns(), ids());
-    if (!up) return finishDay(); // everyone has spoken: the button closes the day
+    if (!up) return afterCut(finishDay); // everyone has spoken: the button closes the day
     if (turns().current?.activeId == null) return stepWithUndo(t.turnsSpeaking(nameOf(up)), speak(turns(), up, Date.now())); // the first one starts at once
-    stepWithUndo(t.turnsUp(nameOf(up)), handOver(turns(), up, Date.now())); // then each one waits for their own click to start
+    afterCut((before) => stepWithUndo(t.turnsUp(nameOf(up)), handOver(turns(), up, Date.now()), undefined, before)); // then each one waits for their own click to start
   });
 
-  function finishDay() {
+  function finishDay(before: ListTurns = turns()) {
     const saved = finish(turns(), host.list().people, Date.now());
     mode = 'ranking'; // the day just saved is in the score now
-    stepWithUndo(t.turnsSaved(saved.sessions.length), saved, () => (mode = 'turns'));
+    stepWithUndo(t.turnsSaved(saved.sessions.length), saved, () => (mode = 'turns'), before);
     host.absenceChanged(); // a finished day clears today's absences
   }
 
-  $('turns-finish').addEventListener('click', finishDay);
+  $('turns-finish').addEventListener('click', () => finishDay());
 
   $('turns-discard').addEventListener('click', async () => {
     if (!(await confirmAction({ title: t.turnsDiscardTitle, body: t.turnsDiscardBody, confirm: t.turnsDiscardConfirm }))) return;

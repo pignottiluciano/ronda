@@ -1,0 +1,67 @@
+---
+// The cat behind the bomb, decoration for the speaker card (the clock is the data). Poses and motion are in src/styles/cat.css,
+// picked by `data-cat` on the card (src/scripts/cat.ts). Inline, so it follows the theme and works offline.
+---
+
+<svg class="cat" viewBox="0 0 220 190" aria-hidden="true">
+  <g class="c-tail"><g class="c-seg" style="transform-origin:62px 152px;animation-delay:-2.60s"><path class="c-puff" d="M62 152L38 148"/><path class="c-puff c-core" d="M62 152L38 148"/><g class="c-seg" style="transform-origin:38px 148px;animation-delay:-2.32s"><path class="c-puff" d="M38 148L23 131"/><path class="c-puff c-core" d="M38 148L23 131"/><g class="c-seg" style="transform-origin:23px 131px;animation-delay:-2.04s"><path class="c-puff" d="M23 131L17 110"/><path class="c-puff c-core" d="M23 131L17 110"/><g class="c-seg" style="transform-origin:17px 110px;animation-delay:-1.76s"><path class="c-puff" d="M17 110L19 89"/><path class="c-puff c-core" d="M17 110L19 89"/><g class="c-seg" style="transform-origin:19px 89px;animation-delay:-1.48s"><path class="c-puff" d="M19 89L28 72"/><path class="c-puff c-core" d="M19 89L28 72"/><path class="c-line c-tl" style="stroke-width:13.2" d="M19 89L28 72"/><path class="c-line c-tl c-tip" style="stroke-width:13.2" d="M19 89L28 72"/></g><path class="c-line c-tl" style="stroke-width:13.9" d="M17 110L19 89"/><path class="c-ring" style="stroke-width:13.9" d="M17.8 102.0L18.2 97.0"/></g><path class="c-line c-tl" style="stroke-width:14.6" d="M23 131L17 110"/><path class="c-ring" style="stroke-width:14.6" d="M20.7 123.0L19.3 118.0"/></g><path class="c-line c-tl" style="stroke-width:15.3" d="M38 148L23 131"/><path class="c-ring" style="stroke-width:15.3" d="M32.3 141.5L28.7 137.5"/></g><path class="c-line c-tl" style="stroke-width:16" d="M62 152L38 148"/><path class="c-ring" style="stroke-width:16" d="M52.9 150.5L47.1 149.5"/></g></g>
+  <g class="c-body">
+    <path class="c-line c-limb" d="M72 126C60 120 56 114 58 108"/><path class="c-line c-limb" d="M136 128C150 122 154 112 152 102"/>
+    <g class="c-breath"><path class="c-fur" d="M104 98C126 98 142 112 148 136C153 160 146 184 104 184S55 160 60 136C66 112 82 98 104 98Z"/>
+    <path class="c-cream" d="M104 106C116 106 124 112 126 120L122 124L127 132L121 136L125 146C126 164 120 178 104 178S82 164 83 146L87 136L81 132L86 124L82 120C84 112 92 106 104 106Z"/>
+    <path class="c-line c-stripe" d="M63 138C69 137 73 139 76 142M61 150C67 149 71 151 74 154M145 138C139 137 135 139 132 142M147 150C141 149 137 151 134 154"/>
+    <ellipse cx="104" cy="110" rx="40" ry="9" class="c-shade"/></g>
+  </g>
+  <g class="c-bomb">
+    <rect x="28" y="106" width="164" height="78" rx="9" fill="var(--shell)" stroke="light-dark(transparent, oklch(0.55 0.03 270))" stroke-width="1.5"/>
+    <path class="c-line" d="M40 111H180" stroke="oklch(0.55 0.035 270)" stroke-width="2.5"/>
+    <rect x="36" y="118" width="64" height="32" rx="4" class="c-steel"/><rect x="40" y="122" width="56" height="24" rx="2.5" class="c-dark"/>
+    <text class="c-led" x="68" y="140.5" text-anchor="middle">00:30</text>
+    <rect x="36" y="157" width="64" height="17" rx="3" fill="oklch(0.82 0.15 85)"/><path class="c-dark" d="M44 157H51L43 174H36ZM59 157H66L58 174H51ZM74 157H81L73 174H66ZM89 157H96L88 174H81Z"/>
+    <rect x="108" y="116" width="76" height="60" rx="4" class="c-steel"/><rect x="113" y="121" width="66" height="50" rx="2.5" class="c-dark"/>
+    <path class="c-line c-wire c-w1 c-whole" d="M117 134C128 130 136 138 146 134S164 131 175 134"/>
+    <g class="c-cut"><path class="c-line c-wire c-w1" d="M117 134C124 131 130 132 134 139"/><path class="c-line c-wire c-w1" d="M175 134C168 131 162 131 158 138"/></g>
+    <path class="c-line c-wire c-w2" d="M117 148C128 152 136 144 146 148S164 151 175 148"/><path class="c-line c-wire c-w3" d="M117 162C128 158 136 166 146 162S164 159 175 162"/>
+    <path class="c-steel" d="M113 129.5h6v9h-6zM113 143.5h6v9h-6zM113 157.5h6v9h-6zM173 129.5h6v9h-6zM173 143.5h6v9h-6zM173 157.5h6v9h-6z"/>
+  </g>
+  <g class="c-wreck">
+    <path class="c-line c-wire c-w1" d="M128 166C124 144 140 148 136 132"/><path class="c-line c-wire c-w2" d="M148 166C150 146 160 150 158 138"/><path class="c-line c-wire c-w3" d="M166 166C170 152 182 156 180 144"/>
+    <path d="M28 152L42 162L52 150L66 166L82 156L98 168L114 157L128 166L142 154L156 165L170 153L180 163L192 150V175A9 9 0 0 1 183 184H37A9 9 0 0 1 28 175Z" fill="var(--shell)" stroke="light-dark(transparent, oklch(0.55 0.03 270))" stroke-width="1.5"/>
+    <g style="transform:rotate(-14deg)"><rect x="40" y="160" width="44" height="20" rx="3" class="c-steel"/><rect x="43" y="163" width="38" height="14" rx="2" class="c-dark"/><path d="M50 170H58M66 170H74" stroke="oklch(0.6 0.02 270)" stroke-width="2.5"/></g>
+  </g>
+  <g class="c-head"><g class="c-nod">
+    <g class="c-ear-l"><g class="c-twitch"><path class="c-fur" d="M57 48C50 30 52 11 57 3C71 8 86 18 93 28C80 31 66 37 57 48Z"/><path class="c-nose" d="M62 38C58 25 58 15 60 11C69 15 78 21 83 27C75 29 68 32 62 38Z"/><path class="c-line c-hair" d="M66 38C64 32 65 27 67 23M72 35C70 30 71 26 74 23"/></g></g><g class="c-ear-r"><g class="c-twitch"><path class="c-fur" d="M 151 48 C 158 30 156 11 151 3 C 137 8 122 18 115 28 C 128 31 142 37 151 48 Z"/><path class="c-nose" d="M 146 38 C 150 25 150 15 148 11 C 139 15 130 21 125 27 C 133 29 140 32 146 38 Z"/><path class="c-line c-hair" d="M 142 38 C 144 32 143 27 141 23 M 136 35 C 138 30 137 26 134 23"/></g></g>
+    <path class="c-fur c-spikes" d="M66 40L58 27L72 31L70 13L84 25L89 5L98 21L106 1L112 21L124 7L126 26L140 15L137 32L151 29L142 41Z"/>
+    <path class="c-fur" d="M104 20C123 19 141 26 149 42C156 54 157 65 154 75L162 82L152 83L157 93L145 92C135 104 121 109 104 109S73 104 63 92L51 93L56 83L46 82L54 75C51 65 52 54 59 42C67 26 85 19 104 20Z"/>
+    <path class="c-shade" d="M141 31C158 48 160 75 145 92C135 104 121 109 104 109C130 100 147 74 141 31Z"/>
+    <path class="c-line c-stripe" d="M104 22V36M94 23C94 29 95 33 98 38M114 23C114 29 113 33 110 38"/>
+    <path class="c-line c-stripe" d="M55 66C60 66 63 68 66 71M56 76C60 76 63 77 66 79"/><path class="c-line c-stripe" d="M 153 66 C 148 66 145 68 142 71 M 152 76 C 148 76 145 77 142 79"/>
+    <path class="c-cream c-bridge" d="M99 60C100 70 97 77 94 82H114C111 77 108 70 109 60C107 56 101 56 99 60Z"/>
+    <path class="c-line c-stripe c-brow-l" d="M69 45C74 40 85 37 93 38"/><path class="c-line c-stripe c-brow-r" d="M 139 45 C 134 40 123 37 115 38"/>
+    <g class="c-eyes"><g class="c-eye"><path class="c-ball" d="M65 66C64 48 92 43 99 64C99 82 70 84 65 66Z"/><g class="c-look"><ellipse class="c-glow" cx="82" cy="71" rx="10" ry="6.5"/><ellipse class="c-dark c-pupil" cx="82" cy="64.5" rx="11" ry="12.5"/><circle cx="85.5" cy="58.5" r="3.2" fill="#fff"/><circle cx="78.5" cy="69" r="1.6" fill="#fff" opacity=".7"/></g><path class="c-line c-rim" d="M65 66C64 48 92 43 99 64C99 82 70 84 65 66Z"/></g><g class="c-eye"><path class="c-ball" d="M 143 66 C 144 48 116 43 109 64 C 109 82 138 84 143 66 Z"/><g class="c-look"><ellipse class="c-glow" cx="126" cy="71" rx="10" ry="6.5"/><ellipse class="c-dark c-pupil" cx="126" cy="64.5" rx="11" ry="12.5"/><circle cx="129.5" cy="58.5" r="3.2" fill="#fff"/><circle cx="122.5" cy="69" r="1.6" fill="#fff" opacity=".7"/></g><path class="c-line c-rim" d="M 143 66 C 144 48 116 43 109 64 C 109 82 138 84 143 66 Z"/></g></g>
+    <path class="c-line c-mouth c-glad" d="M67 70Q82 52 97 70M111 70Q126 52 141 70" style="stroke-width:3.5"/>
+    <path class="c-dark c-m c-m-open" d="M95 93C98 89 110 89 113 93C115 101 111 107 104 107S93 101 95 93Z"/><path class="c-m c-m-open" fill="#fff" d="M97.5 92L99.5 97L102 92ZM106 92L108.5 97L110.5 92Z"/><ellipse class="c-nose c-m c-m-open" cx="104" cy="103.5" rx="4.5" ry="2.5"/>
+    <path class="c-dark c-m c-m-joy" d="M93 92Q104 96 115 92Q114 108 104 108T93 92Z"/><ellipse class="c-nose c-m c-m-joy" cx="104" cy="104" rx="5.5" ry="3"/>
+    <path class="c-cream" d="M104 83C112 81 121 84 121 90C121 96 111 98 104 92.5C97 98 87 96 87 90C87 84 96 81 104 83Z"/>
+    <path class="c-nose" d="M97.5 80C100 78 108 78 110.5 80C111 84 106 87 104 87.5C102 87 97 84 97.5 80Z"/><path class="c-line c-mouth" style="stroke-width:1.5" d="M104 87.5V92"/>
+    <path class="c-line c-mouth c-m c-m-smile" d="M94 95Q100 98 104 92.5Q108 98 114 95"/><path class="c-line c-mouth c-m c-m-flat" d="M96 97Q104 93 112 97"/><path class="c-line c-mouth c-m c-m-wave" d="M94 98Q97 94 100.5 97T107.5 97T114 97"/>
+    <g fill="var(--fur2)"><circle cx="93" cy="89" r="0.9"/><circle cx="97" cy="91" r="0.9"/><circle cx="115" cy="89" r="0.9"/><circle cx="111" cy="91" r="0.9"/></g>
+    <path class="c-line c-whisk c-wh-l" d="M90 88C76 81 60 79 43 82M90 90.5C76 88 60 90 44 96M91 93C80 94 66 99 54 107"/><path class="c-line c-whisk c-wh-r" d="M 118 88 C 132 81 148 79 165 82 M 118 90.5 C 132 88 148 90 164 96 M 117 93 C 128 94 142 99 154 107"/>
+    <path class="c-sweat" d="M168 34C163 42 163 47 168 47S173 42 168 34Z" fill="oklch(0.78 0.11 235)"/>
+  </g></g>
+  <g class="c-paw"><path class="c-cream" d="M42 107C41 98 49 95 57 95S73 98 72 107C72 112 67 113 65 111C63 115 58 115 57 112C56 115 51 115 49 111C47 113 42 112 42 107Z"/><path class="c-line c-toe" d="M52 105V110M62 105V110"/><path class="c-claw" d="M46 111L45 117L49 112ZM55 113L55 119L59 113ZM65 111L67 117L69 111Z"/></g>
+  <g class="c-arm">
+    <g class="c-pliers">
+      <g class="c-half-a"><path class="c-line c-grip" d="M143 112C133 104 131 92 135 76"/><path class="c-steel2" d="M142 108L150 116C160 122 160 134 149 144C149 137 149 133 146 128C144 122 139 117 138 113Z"/></g>
+      <g class="c-half-b"><path class="c-line c-grip" d="M151 112C161 104 163 92 159 76"/><path class="c-steel" d="M152 108L144 116C134 122 134 134 145 144C145 137 145 133 148 128C150 122 155 117 156 113Z"/></g>
+      <circle cx="147" cy="117" r="5.5" class="c-steel2"/><circle cx="147" cy="117" r="2" class="c-dark"/>
+    </g>
+    <path class="c-cream" d="M133 92C133 84 140 81 148 81S164 84 164 92V97C164 105 157 107 148 107S133 105 133 97Z"/><path class="c-line c-toe" d="M137 90H158M137 98H158"/>
+  </g>
+  <g fill="light-dark(oklch(0.6 0.01 60), oklch(0.75 0.01 60))"><circle class="c-smoke" cx="90" cy="20" r="8"/><circle class="c-smoke c-b" cx="120" cy="18" r="7"/><circle class="c-smoke c-c" cx="160" cy="140" r="10"/></g>
+  <g transform="translate(-30 0)">
+  <path class="c-star" d="M150 4L164 50L206 22L190 68L238 74L196 98L232 138L182 130L184 184L150 144L112 190L112 138L58 154L94 112L44 92L98 80L66 34L118 56Z" fill="oklch(0.68 0.19 38)"/>
+  <path class="c-star c-b" d="M149 40L158 74L184 58L176 86L206 94L178 106L192 132L162 124L154 152L138 126L108 138L120 110L90 98L122 88L108 60L138 74Z" fill="oklch(0.9 0.14 90)"/>
+  </g>
+  <g class="c-joy" stroke-linecap="round" stroke-width="4"><path stroke="oklch(0.75 0.17 150)" d="M184 62L194 54M188 76H201M176 50L180 38"/></g>
+</svg>

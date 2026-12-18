@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ronda · Ajustes (engranaje en la cabecera)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+/* Page chrome: fixed neutral, same as the other mocks in docs/. */
+* { box-sizing: border-box; margin: 0; }
+body { background: #111; color: #eee; font-family: "Figtree", sans-serif; line-height: 1.5; padding: 0 16px 80px; }
+.wrap { max-width: 1300px; margin: 0 auto; }
+.bar-top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid #333; }
+h1 { font-family: "Fraunces", serif; font-weight: 500; font-size: 1.75rem; letter-spacing: -0.02em; }
+.pick { display: flex; gap: 4px; border: 0; padding: 0; align-items: center; }
+.pick legend { float: left; margin-right: 6px; font-size: 0.75rem; color: #999; text-transform: uppercase; letter-spacing: 0.06em; }
+.pick label { position: relative; }
+.pick input { position: absolute; opacity: 0; inset: 0; }
+.pick span { display: block; padding: 6px 12px; border: 1px solid #444; border-radius: 8px; font-size: 0.875rem; cursor: pointer; }
+.pick input:checked + span { background: #eee; color: #111; border-color: #eee; font-weight: 600; }
+.pick input:focus-visible + span { outline: 2px solid #8cf; outline-offset: 2px; }
+.intro { margin-top: 24px; color: #bbb; max-width: 85ch; display: grid; gap: 8px; }
+.intro b { color: #fff; }
+.opt { margin-top: 56px; padding-top: 24px; border-top: 1px solid #333; }
+.opt > h2 { font-family: "Fraunces", serif; font-weight: 600; font-size: 1.5rem; color: #fff; letter-spacing: -0.02em; }
+.opt > h2 small { font: 600 0.75rem "Figtree", sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #999; margin-right: 8px; }
+.rec { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: #eee; color: #111; font: 700 0.75rem "Figtree", sans-serif; letter-spacing: 0.06em; text-transform: uppercase; vertical-align: middle; }
+.why { margin-top: 6px; color: #bbb; max-width: 85ch; }
+.pros { display: grid; gap: 2px; margin-top: 10px; padding-left: 1.1em; color: #ccc; font-size: 0.875rem; max-width: 85ch; }
+.board { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; margin-top: 20px; }
+.cap { font-size: 0.75rem; color: #999; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+
+/* App frame with Ronda's real tokens. */
+.app {
+  --bg: light-dark(oklch(0.975 0.008 70), oklch(0.18 0.015 255));
+  --surface: light-dark(oklch(0.995 0.004 70), oklch(0.25 0.018 255));
+  --ink: light-dark(oklch(0.24 0.015 40), oklch(0.93 0.008 250));
+  --muted: light-dark(oklch(0.5 0.02 45), oklch(0.77 0.015 250));
+  --line: light-dark(oklch(0.89 0.012 60), oklch(0.42 0.02 255));
+  --accent: light-dark(oklch(0.55 0.16 33), oklch(0.75 0.14 38));
+  --accent-ink: light-dark(oklch(0.53 0.16 33), oklch(0.77 0.13 38));
+  --accent-soft: light-dark(oklch(0.94 0.04 40), oklch(0.32 0.045 38));
+  --on-accent: light-dark(oklch(0.99 0.005 60), oklch(0.2 0.02 40));
+  --control: light-dark(oklch(0.62 0.02 50), oklch(0.62 0.02 255));
+  --scrim: light-dark(oklch(0.2 0.02 40 / 0.35), oklch(0.05 0.01 255 / 0.6));
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+  --t-xs: 0.833rem; --t-sm: 0.9375rem; --t-lg: 1.2rem; --radius: 16px; --radius-sm: 10px; --tap: 44px;
+  color-scheme: dark; position: relative; overflow: hidden; display: flex; flex-direction: column;
+  border: 1px solid #333; border-radius: 16px; background: var(--bg); color: var(--ink); font-size: var(--t-sm);
+}
+body:has(#t-light:checked) .app { color-scheme: light; }
+.app button { font: inherit; color: inherit; cursor: pointer; }
+.desk { width: 820px; height: 520px; }
+.phone { width: 375px; height: 700px; }
+.muted { color: var(--muted); }
+
+/* Fake page behind: header, tabs, a panel. */
+.hdr { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); min-height: 60px; }
+.brand { font-family: "Fraunces", serif; font-weight: 600; font-size: 1.15rem; letter-spacing: -0.02em; }
+.hdr .sub { color: var(--muted); font-size: var(--t-xs); }
+.hdr .push { margin-left: auto; }
+.hlink { font-weight: 600; font-size: var(--t-xs); }
+.pillseg { display: flex; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; font-size: var(--t-xs); font-weight: 600; }
+.pillseg span { padding: 6px 12px; }
+.pillseg .on { background: var(--accent); color: var(--on-accent); }
+.ibtn { width: var(--tap); height: var(--tap); display: grid; place-items: center; border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent; color: var(--muted); }
+.ibtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ibtn[aria-expanded='true'] { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+.page { padding: var(--s4); display: grid; gap: var(--s3); align-content: start; flex: 1; }
+.tabs { display: flex; gap: var(--s2); }
+.tab { padding: 6px 14px; border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius-sm) var(--radius-sm) 0 0; font-weight: 600; font-size: var(--t-xs); }
+.tab.on { background: var(--surface); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); }
+.phone .cols { grid-template-columns: 1fr; }
+.box { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); padding: var(--s3); display: grid; gap: var(--s2); }
+.ln { height: 8px; border-radius: 4px; background: var(--line); }
+.ln.s { width: 55%; }
+h3.fake { font-family: "Fraunces", serif; font-weight: 600; font-size: 1.44rem; letter-spacing: -0.02em; }
+
+/* Shared settings pieces. */
+.sec { display: grid; }
+.sec + .sec { margin-top: var(--s4); }
+.sec h4 { font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; margin-bottom: var(--s1); }
+.sec h4 b { color: var(--accent-ink); text-transform: none; letter-spacing: 0; }
+.row { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: var(--s1) 0; }
+.row + .row { border-top: 1px solid var(--line); }
+.row .txt { flex: 1; min-width: 0; line-height: 1.3; }
+.row .txt small { display: block; color: var(--muted); font-size: var(--t-xs); margin-top: 2px; }
+.sw { position: relative; flex: none; width: 44px; height: 26px; }
+.sw input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.sw i { position: absolute; inset: 0; border-radius: 999px; background: var(--line); border: 1px solid var(--control); transition: background 150ms; }
+.sw i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); transition: transform 150ms; }
+.sw input:checked + i { background: var(--accent); border-color: var(--accent); }
+.sw input:checked + i::after { transform: translateX(18px); background: var(--on-accent); }
+.sw input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; }
+.seg { display: flex; flex: none; border: 1px solid var(--control); border-radius: var(--radius-sm); overflow: hidden; }
+.seg span { padding: 6px 12px; font-size: var(--t-xs); font-weight: 600; }
+.seg .on { background: var(--accent); color: var(--on-accent); }
+.link { color: var(--accent-ink); font-weight: 600; font-size: var(--t-xs); }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 0.7rem; font-weight: 600; }
+
+/* A: popover under the gear (desktop), bottom sheet (phone). */
+.pop { position: absolute; top: 62px; right: var(--s3); width: 340px; padding: var(--s4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 12px 32px oklch(0 0 0 / 0.35); z-index: 3; }
+.pop::before { content: ''; position: absolute; top: -6px; right: 22px; width: 10px; height: 10px; background: var(--surface); border: solid var(--line); border-width: 1px 0 0 1px; transform: rotate(45deg); }
+.scrim { position: absolute; inset: 0; background: var(--scrim); z-index: 2; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: var(--s2) var(--s4) var(--s5); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; background: var(--surface); }
+.sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--control); margin: 0 auto var(--s3); }
+.sheet .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s2); }
+.sheet .top b { font-family: "Fraunces", serif; font-size: var(--t-lg); font-weight: 600; }
+.xbtn { width: var(--tap); height: var(--tap); display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); font-size: 1.4rem; }
+
+/* B: centered dialog (desktop), full screen (phone). */
+.dlg { position: absolute; z-index: 3; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 460px; max-height: 96%; overflow: hidden; padding: var(--s3) var(--s5) var(--s4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 12px 40px oklch(0 0 0 / 0.4); }
+.dlg .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s3); }
+.dlg .top b { font-family: "Fraunces", serif; font-size: 1.44rem; font-weight: 600; letter-spacing: -0.02em; }
+.full { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; background: var(--bg); }
+.full .top { display: flex; align-items: center; justify-content: space-between; padding: var(--s2) var(--s2) var(--s2) var(--s4); border-bottom: 1px solid var(--line); min-height: 60px; }
+.full .top b { font-family: "Fraunces", serif; font-size: var(--t-lg); font-weight: 600; }
+.full .body { padding: var(--s4); overflow: hidden; }
+.full .group { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); padding: 0 var(--s3); }
+
+/* C: side drawer with tabs. */
+.drawer { position: absolute; z-index: 3; top: 0; bottom: 0; right: 0; width: 360px; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: var(--surface); box-shadow: -12px 0 32px oklch(0 0 0 / 0.3); }
+.drawer .top { display: flex; align-items: center; justify-content: space-between; padding: var(--s2) var(--s2) 0 var(--s4); min-height: 56px; }
+.drawer .top b { font-family: "Fraunces", serif; font-size: var(--t-lg); font-weight: 600; }
+.tabbar { display: flex; margin: 0 var(--s4); border-bottom: 1px solid var(--line); }
+.tabbar span { padding: 10px 14px; font-weight: 600; font-size: var(--t-xs); color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabbar .on { color: var(--ink); border-bottom-color: var(--accent); }
+.drawer .body, .tabsheet .body { padding: var(--s3) var(--s4) var(--s4); }
+.tabsheet { position: absolute; left: 0; right: 0; bottom: 0; top: 96px; z-index: 3; display: flex; flex-direction: column; border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; background: var(--surface); }
+.tabsheet .top { display: flex; align-items: center; justify-content: space-between; padding: var(--s2) var(--s2) 0 var(--s4); min-height: 56px; }
+.tabsheet .top b { font-family: "Fraunces", serif; font-size: var(--t-lg); font-weight: 600; }
+.tabsheet .tabbar { margin: 0 var(--s4); }
+.foot { margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--line); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar-top">
+    <h1>Ronda · Ajustes con engranaje</h1>
+    <fieldset class="pick"><legend>Tema</legend>
+      <label><input type="radio" name="theme" id="t-dark" checked><span>Oscuro</span></label>
+      <label><input type="radio" name="theme" id="t-light"><span>Claro</span></label>
+    </fieldset>
+  </div>
+
+  <div class="intro">
+    <p><b>Engranaje a la derecha de la cabecera:</b> sí, tiene sentido. Es donde la gente busca ajustes y ya hay un botón de tema ahí.</p>
+    <p>El riesgo es que casi todo lo que vamos a ofrecer es <b>de la lista</b> (quién sigue, sentido del reloj) y solo unas pocas cosas son <b>generales</b> (tema, idioma, pantalla encendida). Un engranaje global suele sugerir "todo es global". Por eso en los tres mocks los ajustes de lista llevan el nombre de la lista en el título ("Esta lista · <b style="color:#f4b28f">Lista 1</b>") y van primero.</p>
+    <p>En los tres, el engranaje <b>absorbe tema e idioma</b>: la cabecera queda con ayuda y engranaje, que además simplifica el menú "⋯" del teléfono. Los interruptores funcionan, probalos.</p>
+  </div>
+
+  <template id="body-list">
+    <div class="sec">
+      <h4>Esta lista · <b>Lista 1</b></h4>
+      <div class="row"><div class="txt">Mostrar quién sigue en el flotante</div><label class="sw"><input type="checkbox"><i></i></label></div>
+      <div class="row"><div class="txt">Mostrar quién sigue en la página<small>Solo con orden sorteado</small></div><label class="sw"><input type="checkbox"><i></i></label></div>
+      <div class="row"><div class="txt">Abrir el orden sorteado para revisarlo</div><label class="sw"><input type="checkbox"><i></i></label></div>
+      <div class="row"><div class="txt">Reloj</div><div class="seg"><span class="on">Hacia abajo</span><span>Hacia arriba</span></div></div>
+    </div>
+  </template>
+  <template id="body-general">
+    <div class="sec">
+      <h4>General</h4>
+      <div class="row"><div class="txt">Mantener la pantalla encendida<small>Mientras alguien habla</small></div><label class="sw"><input type="checkbox" checked><i></i></label></div>
+      <div class="row"><div class="txt">Tema</div><div class="seg"><span class="on">Sistema</span><span>Claro</span><span>Oscuro</span></div></div>
+      <div class="row"><div class="txt">Idioma</div><div class="seg"><span class="on">ES</span><span>EN</span></div></div>
+    </div>
+  </template>
+  <template id="fake-desk">
+    <div class="hdr"><span class="brand">Ronda</span><span class="sub">Turnos, sorteos y grupos</span><span class="push hlink">¿Cómo funciona?</span><button class="ibtn" aria-label="Ajustes" aria-expanded="false" data-gear><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+    <div class="page">
+      <div class="tabs"><span class="tab on">Lista 1</span><span class="tab muted">+ Nueva lista</span></div>
+      <div class="cols">
+        <div class="box"><h3 class="fake">Lista 1</h3><div class="ln"></div><div class="ln s"></div></div>
+        <div class="box"><h3 class="fake">Turnos</h3><div class="ln"></div><div class="ln s"></div><div class="ln"></div></div>
+      </div>
+    </div>
+  </template>
+  <template id="fake-phone">
+    <div class="hdr"><span class="brand">Ronda</span><span class="push"></span><button class="ibtn" aria-label="Ajustes" aria-expanded="false" data-gear><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+    <div class="page">
+      <div class="tabs"><span class="tab on">Lista 1</span><span class="tab muted">+ Nueva</span></div>
+      <div class="box"><h3 class="fake">Lista 1</h3><div class="ln"></div><div class="ln s"></div></div>
+      <div class="box"><h3 class="fake">Turnos</h3><div class="ln"></div><div class="ln s"></div><div class="ln"></div></div>
+    </div>
+  </template>
+
+  <!-- A -->
+  <section class="opt">
+    <h2><small>A</small>Popover bajo el engranaje <span class="rec">Mi favorita</span></h2>
+    <p class="why">En desktop se despliega pegado al botón, sin tapar la página. En el teléfono pasa a ser una hoja desde abajo. Es lo más liviano: abrís, tocás un interruptor, cerrás. Los cambios se aplican al instante, sin botón "Guardar".</p>
+    <ul class="pros"><li>El engranaje queda marcado mientras está abierto, así se entiende de dónde sale.</li><li>Se cierra con Esc, tocando afuera o volviendo a tocar el engranaje.</li><li>Límite: si crecen los ajustes de la lista, el popover se vuelve largo. Con 4 ajustes de lista y 3 generales entra bien.</li></ul>
+    <div class="board">
+      <div><div class="cap">Desktop</div>
+        <div class="app desk" data-fake="desk" data-open="A-desk">
+          <div class="pop" data-slot="pop"></div>
+        </div></div>
+      <div><div class="cap">Teléfono</div>
+        <div class="app phone" data-fake="phone">
+          <div class="scrim"></div>
+          <div class="sheet"><div class="grab"></div><div class="top"><b>Ajustes</b><button class="xbtn" aria-label="Cerrar">×</button></div><div data-slot="both"></div></div>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="opt">
+    <h2><small>B</small>Diálogo centrado y, en el teléfono, pantalla completa</h2>
+    <p class="why">Un diálogo con título "Ajustes" y las dos secciones en una sola lista que se desplaza. En el teléfono ocupa toda la pantalla, con flecha para volver, agrupado en tarjetas.</p>
+    <ul class="pros"><li>Hay lugar para que crezca: descripciones más largas, más secciones, un pie con "Copia de seguridad".</li><li>Tapa la página mientras está abierto, así que no se ve el efecto de un cambio hasta cerrarlo.</li><li>Más pesado de abrir y cerrar para cambiar una sola cosa.</li></ul>
+    <div class="board">
+      <div><div class="cap">Desktop</div>
+        <div class="app desk" data-fake="desk">
+          <div class="scrim"></div>
+          <div class="dlg"><div class="top"><b>Ajustes</b><button class="xbtn" aria-label="Cerrar">×</button></div><div data-slot="both"></div>
+            <div class="foot"><span class="link">Copia de seguridad…</span><span class="link">Cómo funciona</span></div></div>
+        </div></div>
+      <div><div class="cap">Teléfono</div>
+        <div class="app phone" data-fake="phone">
+          <div class="full"><div class="top"><b>Ajustes</b><button class="xbtn" aria-label="Cerrar">×</button></div>
+            <div class="body"><div class="group" data-slot="list"></div><div class="group" style="margin-top:16px" data-slot="general"></div></div></div>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="opt">
+    <h2><small>C</small>Panel lateral con pestañas "Esta lista" y "General"</h2>
+    <p class="why">Un panel que entra por la derecha y deja la página visible a la izquierda. Dos pestañas separan lo que es de la lista de lo que es de la persona, así no se mezcla nada. En el teléfono sube como una hoja casi completa.</p>
+    <ul class="pros"><li>Es la que mejor deja clara la diferencia lista versus general.</li><li>La página queda a la vista en desktop, útil para ver el flotante o el orden mientras se cambia.</li><li>Más piezas (pestañas, panel) para lo que hoy son 7 filas; y los ajustes generales quedan un toque más lejos.</li></ul>
+    <div class="board">
+      <div><div class="cap">Desktop · pestaña "Esta lista"</div>
+        <div class="app desk" data-fake="desk">
+          <div class="drawer"><div class="top"><b>Ajustes</b><button class="xbtn" aria-label="Cerrar">×</button></div>
+            <div class="tabbar"><span class="on">Esta lista</span><span>General</span></div>
+            <div class="body" data-slot="list-bare"></div></div>
+        </div></div>
+      <div><div class="cap">Teléfono · pestaña "General"</div>
+        <div class="app phone" data-fake="phone">
+          <div class="scrim"></div>
+          <div class="tabsheet"><div class="top"><b>Ajustes</b><button class="xbtn" aria-label="Cerrar">×</button></div>
+            <div class="tabbar"><span>Esta lista</span><span class="on">General</span></div>
+            <div class="body" data-slot="general-bare"></div></div>
+        </div></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const tpl = (id) => document.getElementById(id).content.cloneNode(true);
+const bare = (id) => { const f = tpl(id); f.querySelector('h4')?.remove(); return f; }; // drawer tabs already name the group
+for (const app of document.querySelectorAll('.app')) {
+  app.prepend(...tpl(app.dataset.fake === 'desk' ? 'fake-desk' : 'fake-phone').childNodes);
+  const gear = app.querySelector('[data-gear]');
+  if (app.querySelector('.pop, .sheet, .dlg, .full, .drawer, .tabsheet')) gear.setAttribute('aria-expanded', 'true');
+  for (const slot of app.querySelectorAll('[data-slot]')) {
+    const kind = slot.dataset.slot;
+    if (kind === 'pop' || kind === 'both') slot.append(tpl('body-list'), tpl('body-general'));
+    if (kind === 'list') slot.append(...tpl('body-list').querySelectorAll('.sec > *'));
+    if (kind === 'general') slot.append(...tpl('body-general').querySelectorAll('.sec > *'));
+    if (kind === 'list-bare') slot.append(bare('body-list'));
+    if (kind === 'general-bare') slot.append(bare('body-general'));
+  }
+}
+// Group title above the grouped phone lists in B.
+for (const g of document.querySelectorAll('.full .group')) { const h = g.querySelector('h4'); if (h) { g.before(h); } }
+</script>
+</body>
+</html>

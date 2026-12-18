@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  cancelSession, clearDraft, draftOrder, drawDraft, emptyTurns, finish, handOver, moveDraft, nextId, parseTurnsStore, pause, queue, rankPercents, ranking, removeSession, resetSessions,
-  setAbsent, setBudgetMinutes, setMinDays, setOrder, speak, spokenMs, startSession, syncPeople,
+  cancelSession, clearDraft, draftOrder, drawDraft, emptyTurns, finish, handOver, hidesNext, moveDraft, nextId, parseTurnsStore, pause, queue, rankPercents, ranking, removeSession, resetSessions,
+  setAbsent, setBudgetMinutes, setMinDays, setOrder, setReveal, speak, spokenMs, startSession, syncPeople,
 } from '../src/lib/turns.ts';
 
 const MIN = 60_000;
@@ -123,6 +123,28 @@ test('parsing keeps valid lists, drops broken ones and ids that no list has any 
   assert.equal(parsed.L1.sessions.length, 1);
   assert.deepEqual(parseTurnsStore(null, []), {});
   assert.deepEqual(parseTurnsStore([], []), {});
+});
+
+test('what a list reveals is off by default, is kept when parsed and falls back to off when missing or broken', () => {
+  assert.deepEqual(emptyTurns().reveal, { nextOnPage: false, nextOnFloat: false, draft: false });
+  const on = setReveal(setReveal(emptyTurns(), 'nextOnFloat', true), 'draft', true);
+  assert.deepEqual(on.reveal, { nextOnPage: false, nextOnFloat: true, draft: true });
+  const parsed = (value) => parseTurnsStore(JSON.parse(JSON.stringify({ L1: value })), ['L1']).L1;
+  assert.deepEqual(parsed(on).reveal, on.reveal);
+  const { reveal: _gone, ...old } = on; // saved before the setting existed
+  assert.deepEqual(parsed(old).reveal, emptyTurns().reveal);
+  assert.deepEqual(parsed({ ...on, reveal: { nextOnFloat: 'yes', draft: 1 } }).reveal, emptyTurns().reveal);
+});
+
+test('the next name is hidden in the float unless revealed, and on the page only with a drawn order', () => {
+  const draw = emptyTurns();
+  const list = setOrder(draw, 'list');
+  assert.equal(hidesNext(draw, false), true);
+  assert.equal(hidesNext(list, false), false);
+  assert.equal(hidesNext(setReveal(draw, 'nextOnPage', true), false), false);
+  assert.equal(hidesNext(list, true), true); // the float hides it even with the list order
+  assert.equal(hidesNext(setReveal(list, 'nextOnFloat', true), true), false);
+  assert.equal(hidesNext(setReveal(draw, 'nextOnPage', true), true), true); // each place has its own switch
 });
 
 test('handing over stops the previous clock and gives the floor without starting the next one', () => {

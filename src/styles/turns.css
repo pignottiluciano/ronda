@@ -1,6 +1,6 @@
 /* The mode control and Turns: setup, today's line, the speaker card and the rows. */
 
-/* ---------- Mode control ---------- */
+/* ---------- Segmented control (the order, in the turns setup) ---------- */
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: var(--s4) 0 0; padding: 3px; border: 1px solid var(--control); border-radius: var(--radius-sm); background: var(--surface); }
 .seg label { position: relative; }
 .seg input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
@@ -8,6 +8,20 @@
 .seg input:checked + span { background: var(--accent); color: var(--on-accent); }
 .seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .icon-btn[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+
+/* ---------- Mode tabs: the title of the right column ---------- */
+.stage { min-width: 0; }
+.modes { display: flex; gap: var(--s5); margin: 0 0 var(--s5); padding: 0; border: 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.modes label { position: relative; margin-bottom: -1px; padding-bottom: var(--s2); border-bottom: 2px solid transparent; transition: border-color 150ms ease-out; }
+.modes label:has(input:checked) { border-bottom-color: var(--accent); }
+.modes input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.modes span { font-family: var(--font-head); font-size: var(--t-xl); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; color: var(--muted); transition: color 150ms ease-out; }
+.modes label:hover span { color: var(--ink); }
+.modes input:checked + span { color: var(--ink); }
+.modes label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+/* The tabs are the title, so the panels' own head only holds what sits beside it (the day's total, the ranking's actions). */
+.turns .results-head, .ranking .results-head { margin-bottom: 0; justify-content: flex-end; }
+.turns .results-head:has(:is(.count, button):not([hidden])), .ranking .results-head:has(:is(.count, button):not([hidden])) { margin-bottom: var(--s4); }
 
 /* Each mode owns its area; a list without turns never leaves "draw". */
 .layout:not([data-mode='draw']) .draw-only,

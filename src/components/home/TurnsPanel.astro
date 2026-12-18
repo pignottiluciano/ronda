@@ -1,5 +1,6 @@
 ---
 // Turns: the setup before a day, then the speaker card and the rows while it runs.
+import Cat from './Cat.astro';
 import { ICONS } from '../../lib/icons';
 import type { Messages } from '../../i18n/messages';
 
@@ -11,7 +12,7 @@ const { t } = Astro.props;
 
 <section id="turns" class="turns turns-only" aria-labelledby="turns-title">
   <div class="results-head">
-    <h2 id="turns-title">{t.turnsTitle}</h2>
+    <h2 id="turns-title" class="sr-only">{t.turnsTitle}</h2>
     <span id="turns-total" class="count" hidden></span>
   </div>
 
@@ -60,6 +61,7 @@ const { t } = Astro.props;
         <p id="now-of" class="now-of"></p>
       </div>
       <p id="now-clock" class="now-clock" role="timer" aria-live="off">00:00</p>
+      <div class="now-cat"><Cat /></div>
       <button type="button" id="turns-float" class="icon-btn now-float" aria-label={t.floatOpen} title={t.floatOpen} hidden>
         <Fragment set:html={ICONS.float} />
       </button>

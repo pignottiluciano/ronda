@@ -35,9 +35,17 @@ export interface Session {
 /** How the speaking order is set when a day starts: drawn again, or as the list is. */
 export type TurnOrder = 'draw' | 'list';
 
+/** What the list shows that it otherwise keeps back. All off by default. */
+export interface Reveal {
+  nextOnPage: boolean; // with a drawn order, who is next (the "Next" button and the rows)
+  nextOnFloat: boolean; // in the floating window, whatever the order
+  draft: boolean; // the drawn order opens unfolded
+}
+
 export interface ListTurns {
   budgetMs: number; // equal for everyone
   order: TurnOrder;
+  reveal: Reveal;
   minDays: number; // used by the ranking
   draft: string[] | null; // a drawn order waiting to be reviewed (moved around) before the day starts
   absent: string[]; // not here today; they stay out of the draw and of the turns
@@ -54,6 +62,7 @@ const elapsed = (since: number, now: number) => Math.max(0, now - since);
 export const emptyTurns = (): ListTurns => ({
   budgetMs: DEFAULT_BUDGET_MINUTES * MINUTE,
   order: 'draw',
+  reveal: { nextOnPage: false, nextOnFloat: false, draft: false },
   minDays: 1,
   draft: null,
   absent: [],
@@ -68,6 +77,12 @@ export const isValidBudgetMinutes = (value: unknown): value is number =>
 export function setBudgetMinutes(turns: ListTurns, minutes: number): ListTurns {
   return turns.current || !isValidBudgetMinutes(minutes) ? turns : { ...turns, budgetMs: minutes * MINUTE };
 }
+
+export const setReveal = (turns: ListTurns, key: keyof Reveal, value: boolean): ListTurns => ({ ...turns, reveal: { ...turns.reveal, [key]: value } });
+
+/** Whether the name of who is next stays off screen. The card is in one place at a time: the floating window or the page, where a drawn order hides it. */
+export const hidesNext = (turns: ListTurns, floating: boolean): boolean =>
+  floating ? !turns.reveal.nextOnFloat : turns.order === 'draw' && !turns.reveal.nextOnPage;
 
 /** Changing how the order is set drops a drawn order that was waiting. */
 export const setOrder = (turns: ListTurns, order: TurnOrder): ListTurns => ({ ...turns, order, draft: null });
@@ -187,6 +202,9 @@ export function finish(turns: ListTurns, people: readonly { id: string; name: st
   const session: Session = { id: newId(), endedAt: now, budgetMs: current.budgetMs, entries };
   return { ...turns, sessions: [...turns.sessions, session], current: null, absent: [] };
 }
+
+/** Share of the budget after which the clock and the bar turn amber: the last 20% is the time to wrap up. */
+export const LATE_SHARE = 0.8;
 
 export const MAX_MIN_DAYS = 99;
 
@@ -333,7 +351,9 @@ function parseListTurns(v: unknown): ListTurns | null {
   if (v.current !== null && !current) return null;
   const order: TurnOrder = v.order === 'list' ? 'list' : 'draw'; // saved before the setting existed: drawn, as it always was
   const draft = v.current === null && isStrings(v.draft) ? v.draft : null;
-  return { budgetMs: v.budgetMs, order, minDays: v.minDays as number, draft, absent: v.absent, sessions, current };
+  const reveal = isRecord(v.reveal) ? v.reveal : {};
+  const flag = (key: keyof Reveal) => reveal[key] === true;
+  return { budgetMs: v.budgetMs, order, reveal: { nextOnPage: flag('nextOnPage'), nextOnFloat: flag('nextOnFloat'), draft: flag('draft') }, minDays: v.minDays as number, draft, absent: v.absent, sessions, current };
 }
 
 /** Keeps the valid lists, and only those in `listIds` when given (turn data of a deleted list goes away). */

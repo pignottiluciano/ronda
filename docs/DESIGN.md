@@ -93,7 +93,12 @@ One clock everywhere, like the card: time left for whoever is speaking, paused o
 The row's main part is a `<button>` that gives the floor to that person and pauses the previous one; the active one has `aria-current="true"`.
 Controls: a square icon button for the clock (▶ green to start, ⏸ neutral to pause, ▶ amber to resume) and a wide Next button (coral; outlined while the clock is the next press, so two filled buttons never sit together). "Not here" lives on each row; Finish is secondary and Discard is red text. State colors: `--go` speaking, `--accent` up now, `--hold` paused, `--danger` over time. **Speaker card.** One strip (chosen from `docs/tarjeta-compacta.html`, option B; not chosen: name and clock side by side under a header, option A): the clock first at 3rem, then the label, the name and "of 05:00", and Float as a 44px icon button (its name as label and title). The bar and the controls go below. About 163px high instead of 300. In the DOM the name comes before the clock, so it is read first.
 **Time steps.** The clock and the bar change together: green while there is time, amber (`--hold-ink`) in the last 20% (`LATE_SHARE`, `data-late`), red once over, with the bar full again. Each color means one thing; the clock text stays the data. Not chosen: a continuous green-to-red mix (it looked red before anyone was over). Color changes fade in 600ms and the bar drains with a 250ms linear transition; reduced motion keeps the colors and drops the transitions.
-The floating card (320×170) uses the same strip without the label, "of 05:00" and the Float button.
+The floating card (320×170, or 320×230 with the cat) uses the same strip without the label, "of 05:00" and the Float button.
+
+**The cat and the bomb.** A joke at the side of the speaker card: a cat behind a square bomb, inline SVG with CSS, so it follows the theme and works offline. Chosen from `docs/gatito.html` (A, at the side, in SVG); not chosen: above the clock (it pushes the clock down), Blender frames (about 1 MB for a small gain at 150px) and three.js (a runtime dependency heavier than the whole app). With the cat the name goes under the clock.
+The cat is a tabby drawn close to a real one (mock: `docs/gatito-real.html`, against the first, flatter version): green eyes whose pupils open with fear, ears that flatten, a tail that waves from its base and puffs up, breathing that speeds up, a tremor in bursts. Burnt stays a cartoon (white eyes with dots) so it is funny and not sad.
+Poses follow the share of the time used: calm, in doubt from 40%, nervous from 60%, panic from 80% (with the amber clock), then one explosion and singed while over. When the speaker finished in time, Next stops the clock and waits 1.8s while the cat cuts the wire and cheers; then the floor passes. The label says "Done in time" and a second press skips the scene. Tapping a person passes at once, with no scene. Paused freezes it.
+It is the one exception to "motion only confirms state changes" and must stay a joke about the cat, not about the person: no text, no sound, nothing cut off, no effect on the ranking. It is `aria-hidden` (the clock is the data), blinks at most twice a second, keeps still poses with reduced motion, and it is off until someone turns it on in Settings.
 
 **Drawn order review.** With the order "Drawn" the button reads "Draw the order"; pressing it shows the same line (title "Today's order · drawn") with a "Draw again" ghost button and "Start with <name>" as the primary. Moves change only today's order (`ListTurns.draft`, kept across reloads, dropped on start or when the order setting changes); the list is untouched. Drawing again or switching to "As listed" asks first only if someone was moved. Chosen from `docs/orden-sorteado.html` (A); not chosen: pinning first/last before the draw (B) and "let them go next" during the day (C). The setup block stops at 32rem so the line, the hint and the buttons share one right edge.
 
@@ -123,9 +128,9 @@ People under the minimum days appear after the table under "Not enough data". Ti
 Ronda mark at the bottom. Uses the light palette always (it leaves the app), Fraunces and Figtree, text at least 28px.
 
 ## Layout and responsive
-Breakpoint 900px = 56.25rem (existing). Below it everything stacks; the mode control sits under the list title and the badge box is
+Breakpoint 900px = 56.25rem (existing). Below it everything stacks (the list first, then the right column); the badge box is
 full width. From 56.25rem the list column is `minmax(20rem, 25rem)` and the right column shows the selected mode; Ranking
-replaces Turns in that column rather than adding a third one. The people of a day in progress are one list of rows on every width.
+replaces Turns in that column rather than adding a third one. The mode control is the title of that column: two tabs, **Turns | Ranking**, in the heading face with an accent underline on the active one (Fraunces at `--t-xl`; the panels' own headings stay for screen readers). It moved there from a full-width segmented bar under the list text, which sat far from what it changes and cost a row; on a phone the tabs now come after the people box. Mock: `docs/pestanas.html`. The people of a day in progress are one list of rows on every width.
 Verify at 320, 375, 768 and 1280px, and with the text size at 125% and 150%: no horizontal scroll, 44px targets.
 
 ## Content
@@ -136,7 +141,7 @@ Voice: plain, direct, Spanish first (`es`) with `en` parity in `src/i18n/message
 sections. Text only, written for the person using the app, with the app's own icons inline (`.ic`, a 1.4em box centered
 on the line) and keys as `<kbd>`. Button names match the labels in `messages.ts` so people find them on screen; when a
 feature changes, update `DocsEs.astro` and `DocsEn.astro`. Not chosen: screenshots (they go stale) and live mocks (cost).
-Under 640px (40rem) the header is the brand and one "⋯" menu button: the help link, ES/EN and the theme live in that menu (brand, ES/EN, theme and the link needed 364px). From 40rem they sit in the header, the link with its full text.
+The header is the brand, the help link and a gear. The gear opens the settings menu: a popover under the button from 640px (40rem), a sheet from the bottom under it. Under 40rem the help link moves into the menu, so the header is the brand and the gear. The menu has *This list* (named with the list, shown first and only when the list has turns) and *General* (screen lock, theme, language); switches apply at once, with no Save. Chosen from three mocks (`docs/ajustes.html`): the popover was the lightest; a dialog and a tabbed side panel were not chosen.
 
 ## Generic-tells review
 - Podium: kept because it makes the score scannable and is the base of the share image; there are no medals or confetti.

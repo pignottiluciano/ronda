@@ -12,11 +12,13 @@ interface FloatOptions {
   card: HTMLElement;
   /** Stays in the page, in the card's place, while the card floats. */
   slot: HTMLElement;
+  /** Height to ask for, in px: the card is taller with the cat. */
+  height(): number;
   /** Fired after the card moved out or came back. */
   onChange(): void;
 }
 
-export function createFloat({ card, slot, onChange }: FloatOptions) {
+export function createFloat({ card, slot, height, onChange }: FloatOptions) {
   let win: Window | null = null;
 
   function restore() {
@@ -34,7 +36,7 @@ export function createFloat({ card, slot, onChange }: FloatOptions) {
     const api = pipApi();
     if (!api) return false;
     try {
-      const next = await api.requestWindow({ width: 320, height: 170 });
+      const next = await api.requestWindow({ width: 320, height: height() });
       // The page's own styles and theme, so the card looks the same out there.
       for (const sheet of document.querySelectorAll('link[rel="stylesheet"], style')) next.document.head.append(sheet.cloneNode(true));
       for (const { name, value } of document.documentElement.attributes) next.document.documentElement.setAttribute(name, value);

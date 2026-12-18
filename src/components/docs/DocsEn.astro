@@ -41,7 +41,7 @@ import Icon from '../Icon.astro';
 
 <section id="turns" aria-labelledby="turns-h">
   <h2 id="turns-h">Turns</h2>
-  <p>For meetings where one person speaks at a time. Switch them on or off per list with <Icon name="clock" label="clock" />, next to the list name. Your first list starts with them on; switch them off and only the draw remains.</p>
+  <p>For meetings where one person speaks at a time. Switch them on or off per list with <Icon name="clock" label="clock" />, next to the list name. Your first list starts with them on; switch them off and only the draw remains. With turns, the title of the right column is two tabs: <b>Turns</b> and <b>Ranking</b>.</p>
   <h3>Before you start</h3>
   <ul>
     <li><strong>Time per person:</strong> the same for everyone, 1 to 60 minutes.</li>
@@ -60,11 +60,12 @@ import Icon from '../Icon.astro';
     <li>Tapped by mistake? After <b>Next</b>, tapping someone or finishing the day, <b>Undo</b> shows for a few seconds and puts everything back.</li>
     <li>Tap anyone to give them the floor right away.</li>
     <li>Going over keeps the clock running in red as <strong>+m:ss</strong>. It never cuts anyone off and makes no sound.</li>
+    <li><b>Show the cat and the bomb</b>, in <b>Settings</b>, adds a cat next to the clock that tries to defuse a bomb and gets more nervous as the time runs down. If the person finishes in time, <b>Next</b> stops the clock, the cat cuts the wire and only then the floor passes (tap it again to skip); if they go over, the bomb goes off and the cat ends up singed. It's just a joke: it changes neither the time nor the ranking.</li>
   </ul>
   <h3>Keyboard shortcuts</h3>
   <p><kbd>Space</kbd> starts, pauses or resumes the clock. <kbd>→</kbd> passes the floor.</p>
   <h3>Floating window</h3>
-  <p>In Chrome and Edge on a computer, <b>Float</b> keeps the clock in a small window on top of everything, so you can switch tabs or apps. It doesn't show who is next.</p>
+  <p>In Chrome and Edge on a computer, <b>Float</b> keeps the clock in a small window on top of everything, so you can switch tabs or apps. It doesn't show who is next, unless you turn that on in <b>Settings</b>.</p>
   <p>At the end, <b>Finish and save the day</b> adds it to the ranking. <b>Discard day</b> throws it away.</p>
   <p class="doc-tip">The screen stays on while someone speaks. Reloading the page keeps the clock right. On a phone, during the day the clock and the turns sit at the top; the list tabs and the modes come back when you finish or discard the day.</p>
 </section>
@@ -89,8 +90,9 @@ import Icon from '../Icon.astro';
 <section id="more" aria-labelledby="more-h">
   <h2 id="more-h">More</h2>
   <ul>
-    <li><strong>Theme:</strong> system, light or dark, from the menu at the top right.</li>
-    <li><strong>Language:</strong> ES or EN, at the top.</li>
+    <li><strong>Settings:</strong> the gear at the top right. <b>This list</b> (only when it has turns): <b>Show who is next in the floating window</b> (only if your browser can float), <b>Show who is next on the page</b> and <b>Open the drawn order to review it</b>; all off by default, and each list keeps its own. The last two only apply with a drawn order. <b>General</b>: <b>Keep the screen on</b> (while someone speaks), <b>Show the cat and the bomb</b> (off by default), theme and language. Changes apply right away.</li>
+    <li><strong>Theme:</strong> system, light or dark, in <b>Settings</b>.</li>
+    <li><strong>Language:</strong> ES or EN, in <b>Settings</b>.</li>
     <li><strong>Install:</strong> from your browser menu ("Add to Home Screen" or "Install app"). After the first visit it works offline.</li>
   </ul>
 </section>
