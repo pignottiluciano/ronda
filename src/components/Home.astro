@@ -20,6 +20,7 @@ const t = messages[lang];
 <Base lang={lang} paths={{ es: '/', en: '/en/' }} title={t.pageTitle} description={t.description}>
   <ListSettings t={t} slot="settings-list" />
   <SettingSwitch slot="settings-general" id="set-screen" label={t.settingsScreen} hint={t.settingsScreenHint} />
+  <SettingSwitch slot="settings-general" id="set-cat" label={t.settingsCat} hint={t.settingsCatHint} />
 
   <nav class="tabs" aria-label={t.listsLabel}>
     <div id="tabs" class="tabs-scroll">

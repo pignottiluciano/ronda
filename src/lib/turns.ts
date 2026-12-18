@@ -203,6 +203,9 @@ export function finish(turns: ListTurns, people: readonly { id: string; name: st
   return { ...turns, sessions: [...turns.sessions, session], current: null, absent: [] };
 }
 
+/** Share of the budget after which the clock and the bar turn amber: the last 20% is the time to wrap up. */
+export const LATE_SHARE = 0.8;
+
 export const MAX_MIN_DAYS = 99;
 
 /** Days needed before someone enters the ranking. Invalid values are ignored. */

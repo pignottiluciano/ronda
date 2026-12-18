@@ -5,6 +5,7 @@ Notable changes to Ronda. Versions follow semver; dates are when the release rea
 ## Unreleased
 
 ### Added
+- **A cat and a bomb next to the clock, if you want them.** Off by default; the switch is in Settings, under *General*. While someone speaks, a cat tries to defuse a bomb and gets more nervous as the time is used, on the page and in the floating window (which then opens at 320×230 to fit it). When the speaker finished in time, **Next** (also when it saves the day) stops the clock, the cat cuts the wire and only then the floor passes; pressing again skips it. Undo goes back to the clock running; going over sets the bomb off once, with no sound, and leaves the cat singed while the clock keeps counting. Nothing is cut off and the ranking does not change. With reduced motion it only changes pose and Next passes at once.
 - **Settings.** A gear at the top right opens a menu (a sheet from the bottom on a phone). *This list* has three switches, kept per list and off by default: show who is next in the floating window, show who is next on the page (with a drawn order) and open the drawn order unfolded. *General* has keep the screen on while someone speaks (on by default), theme and language. Changes apply right away, also in the middle of a day.
 
 ### Changed

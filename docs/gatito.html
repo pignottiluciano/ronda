@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ronda · El gatito y la bomba</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+/* Page chrome: fixed neutral, same as the other mocks in docs/. */
+* { box-sizing: border-box; margin: 0; }
+body { background: #111; color: #eee; font-family: "Figtree", sans-serif; line-height: 1.5; padding: 0 16px 80px; }
+.wrap { max-width: 1260px; margin: 0 auto; }
+.bar-top { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; padding: 14px 0; background: #111; border-bottom: 1px solid #333; }
+@media (max-width: 700px) { .bar-top { position: static; } }
+h1 { font-family: "Fraunces", serif; font-weight: 500; font-size: 1.75rem; letter-spacing: -0.02em; margin-right: auto; }
+h2 { font-family: "Fraunces", serif; font-weight: 600; font-size: 1.5rem; color: #fff; }
+h3 { font-family: "Fraunces", serif; font-weight: 600; font-size: 1.2rem; color: #fff; }
+.tool { min-height: 44px; padding: 6px 14px; border: 1px solid #555; border-radius: 8px; background: transparent; color: #eee; font: 600 0.875rem "Figtree", sans-serif; cursor: pointer; }
+.tool[aria-pressed="true"] { background: #eee; color: #111; }
+.tool:focus-visible, .scrub input:focus-visible { outline: 2px solid #8cf; outline-offset: 2px; }
+.scrub { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 0.875rem; color: #bbb; }
+.scrub input { width: 180px; accent-color: #e9826a; }
+.scrub output { width: 4ch; font-variant-numeric: tabular-nums; color: #fff; }
+.intro { margin-top: 24px; color: #bbb; max-width: 85ch; }
+.section { margin-top: 48px; padding-top: 24px; border-top: 1px solid #333; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.lead { color: #bbb; max-width: 85ch; }
+.board { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+.col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: min(500px, 100%); }
+.col.narrow { width: min(360px, 100%); }
+.why, .size { color: #bbb; font-size: 0.9375rem; }
+.size { font-size: 0.8125rem; color: #999; font-variant-numeric: tabular-nums; }
+.rec { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: #eee; color: #111; font: 700 0.75rem "Figtree", sans-serif; vertical-align: middle; }
+.list { display: grid; gap: 6px; padding-left: 1.1em; color: #ccc; max-width: 85ch; }
+table { border-collapse: collapse; width: 100%; max-width: 900px; font-size: 0.9375rem; }
+th, td { text-align: left; padding: 10px 16px 10px 0; border-bottom: 1px solid #333; vertical-align: top; }
+thead th { color: #999; font-weight: 600; }
+.scroll { overflow-x: auto; }
+
+/* App frame with Ronda's real tokens. */
+.app {
+  --bg: light-dark(oklch(0.975 0.008 70), oklch(0.18 0.015 255));
+  --surface: light-dark(oklch(0.995 0.004 70), oklch(0.25 0.018 255));
+  --ink: light-dark(oklch(0.24 0.015 40), oklch(0.93 0.008 250));
+  --muted: light-dark(oklch(0.5 0.02 45), oklch(0.77 0.015 250));
+  --line: light-dark(oklch(0.89 0.012 60), oklch(0.42 0.02 255));
+  --accent: light-dark(oklch(0.55 0.16 33), oklch(0.75 0.14 38));
+  --on-accent: light-dark(oklch(0.99 0.005 60), oklch(0.2 0.02 40));
+  --danger: light-dark(oklch(0.45 0.18 27), oklch(0.7 0.18 25));
+  --go: light-dark(oklch(0.5 0.13 150), oklch(0.8 0.15 160));
+  --hold-ink: light-dark(oklch(0.48 0.1 70), oklch(0.86 0.14 88));
+  --control: light-dark(oklch(0.62 0.02 50), oklch(0.62 0.02 255));
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+  --t-xs: 0.833rem; --t-sm: 0.9375rem; --t-lg: 1.2rem; --t-xl: 1.44rem; --radius: 16px; --radius-sm: 10px; --tap: 44px;
+  color-scheme: dark; border: 1px solid #333; border-radius: 16px; background: var(--bg); color: var(--ink); padding: 20px; min-width: 0;
+}
+body.light .app { color-scheme: light; }
+
+/* ---------- The card: same structure as #now in the app ---------- */
+.now { --state: var(--go); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "clock who cat" "bar bar bar" "ctl ctl ctl"; align-items: center; gap: var(--s3) var(--s4); padding: var(--s3) var(--s4) var(--s4); background: var(--surface); border: 1px solid var(--state); border-radius: var(--radius); }
+.now[data-stage="panic"] { --state: var(--hold-ink); }
+.now[data-stage="boom"], .now[data-stage="burnt"] { --state: var(--danger); }
+.now[data-stage="wait"] { --state: var(--accent); border-style: dashed; }
+.clock { grid-area: clock; font-size: 3rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; transition: color 600ms; }
+.now[data-stage="panic"] .clock { color: var(--hold-ink); }
+.now:is([data-stage="boom"], [data-stage="burnt"]) .clock { color: var(--danger); }
+.who { grid-area: who; line-height: 1.2; min-width: 0; }
+.who small { display: block; font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; color: var(--state); }
+.who b { font: 600 var(--t-lg) "Fraunces", serif; letter-spacing: -0.02em; }
+.who span { display: block; font-size: var(--t-sm); color: var(--muted); }
+.track { grid-area: bar; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.track i { display: block; height: 100%; background: var(--state); transform-origin: left; transition: background-color 600ms; }
+.ctl { grid-area: ctl; display: flex; gap: var(--s3); }
+.ctl span { display: grid; place-items: center; min-height: 44px; border-radius: var(--radius-sm); font-weight: 600; }
+.ctl span:first-child { width: 56px; border: 1px solid var(--control); }
+.ctl span:last-child { flex: 1; background: var(--accent); color: var(--on-accent); }
+.cat-slot { grid-area: cat; width: 168px; }
+/* A: the cat beside the clock. On a narrow card the name goes under the clock. */
+.app { container-type: inline-size; }
+@container (max-width: 25rem) {
+  .side { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "clock cat" "who cat" "bar bar" "ctl ctl"; row-gap: var(--s2); column-gap: var(--s2); }
+  .side .clock { align-self: end; }
+  .side .who { align-self: start; }
+  .side .cat-slot { width: 124px; } /* leaves room for "+00:00" at 3rem */
+  .float .side .cat-slot { width: 150px; }
+}
+/* B: the cat on its own row. */
+.top { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "cat cat" "clock who" "bar bar" "ctl ctl"; }
+.top .cat-slot { width: 210px; justify-self: center; }
+/* The floating window: fixed size, borderless card. */
+.float { width: 320px; max-width: 100%; border: 1px solid #555; border-radius: 10px; overflow: hidden; background: var(--surface); color: var(--ink); }
+.float .now { height: 100%; border: 0; border-radius: 0; align-content: center; gap: var(--s2) var(--s3); padding: var(--s2) var(--s4) var(--s3); }
+.float .clock { font-size: 2.25rem; }
+.float .who small, .float .who span { display: none; }
+.float .ctl span { min-height: 40px; }
+
+/* ---------- The cat. data-stage picks the pose; --t (0 to 1, share of the budget) tightens it continuously ---------- */
+.cat { --t: 0; display: block; width: 100%; height: auto; overflow: visible; --fur: oklch(0.75 0.13 50); --fur2: oklch(0.58 0.13 42); --cream: oklch(0.95 0.03 70); --nose: oklch(0.68 0.13 15); --dark: oklch(0.25 0.02 280); --shell: oklch(0.39 0.035 270); --edge: transparent; }
+[data-stage="burnt"] .cat { --fur: oklch(0.4 0.012 50); --fur2: oklch(0.3 0.01 50); --cream: oklch(0.56 0.012 60); --nose: oklch(0.5 0.06 20); --edge: light-dark(oklch(0.28 0.01 50), oklch(0.62 0.015 60)); }
+.cat * { transform-box: fill-box; transform-origin: center; }
+.fur { fill: var(--fur); stroke: var(--edge); stroke-width: 1.5; } .fur2 { fill: var(--fur2); } .cream { fill: var(--cream); } .nose { fill: var(--nose); } .dark { fill: var(--dark); }
+.line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.limb { stroke: var(--fur); stroke-width: 14; }
+.whisk { stroke: var(--cream); stroke-width: 1.5; }
+body.light .whisk { stroke: oklch(0.6 0.03 60); }
+.steel { fill: oklch(0.8 0.015 260); } .steel2 { fill: oklch(0.67 0.02 260); }
+.grip { stroke: oklch(0.6 0.2 27); stroke-width: 8; } .toe { stroke: oklch(0.8 0.05 65); stroke-width: 2; }
+[data-stage="burnt"] .toe { stroke: var(--fur); }
+/* The cutters: two halves turning on the pivot. */
+.cat :is(.half-a, .half-b) { transform-box: view-box; transform-origin: 147px 117px; transition: transform 200ms; }
+.half-a { transform: rotate(-9deg); } .half-b { transform: rotate(9deg); }
+[data-stage="win"] :is(.half-a, .half-b) { transform: none; }
+.led { font: 700 18px "Figtree", sans-serif; font-variant-numeric: tabular-nums; }
+.brow { stroke: var(--fur2); stroke-width: 4; }
+.mouth { stroke: var(--dark); stroke-width: 2.5; }
+.wire { stroke-width: 5; } .w1 { stroke: oklch(0.62 0.2 27); } .w2 { stroke: oklch(0.82 0.15 85); } .w3 { stroke: oklch(0.62 0.16 255); }
+.ear-l { transform-origin: 80% 100%; transform: rotate(calc(var(--t) * -26deg)); } .ear-r { transform-origin: 20% 100%; transform: rotate(calc(var(--t) * 26deg)); }
+.white { fill: #fff; transform: scale(calc(0.72 + var(--t) * 0.36)); }
+.pupil { transform: scale(calc(1.15 - var(--t) * 0.6)); }
+.look { transform: translate(3px, 4px); }
+.brow-l { transform: translateY(calc(var(--t) * -5px)) rotate(calc(var(--t) * -16deg)); } .brow-r { transform: translateY(calc(var(--t) * -5px)) rotate(calc(var(--t) * 16deg)); }
+.spikes { transform-origin: 50% 100%; transform: scaleY(0); transition: transform 300ms; }
+:is([data-stage="panic"], [data-stage="burnt"]) .spikes { transform: scaleY(1); }
+.sweat, .m, .star, .smoke, .wreck, .joy, .cut, .glad { display: none; }
+:is([data-stage="nervous"], [data-stage="panic"]) .sweat { display: inline; }
+:is([data-stage="wait"], [data-stage="calm"]) .m-smile, [data-stage="doubt"] .m-flat, [data-stage="nervous"] .m-wave, [data-stage="panic"] .m-open, [data-stage="boom"] .m-open, [data-stage="burnt"] .m-flat, [data-stage="win"] .m-joy { display: inline; }
+[data-stage="burnt"] .white { transform: scale(0.95); } [data-stage="burnt"] .pupil { transform: scale(0.75); } [data-stage="burnt"] .look { transform: none; }
+[data-stage="burnt"] :is(.smoke, .wreck), [data-stage="boom"] .star, [data-stage="win"] :is(.joy, .cut, .glad) { display: inline; }
+[data-stage="burnt"] :is(.bomb, .pliers), [data-stage="win"] :is(.eyes, .w1.whole) { display: none; }
+[data-stage="wait"] .led { fill: oklch(0.45 0.03 270); } .led { fill: oklch(0.68 0.21 28); }
+[data-stage="win"] .led { fill: oklch(0.75 0.17 150); }
+[data-stage="wait"] .arm { transform: translate(0, -9px); }
+
+/* Loops */
+.tail { transform-origin: 100% 100%; animation: tail 2.4s ease-in-out infinite alternate; }
+[data-stage="nervous"] .tail { animation-duration: 0.9s; } [data-stage="panic"] .tail { animation-duration: 0.3s; }
+[data-stage="doubt"] .arm { animation: doubt 2.2s ease-in-out infinite; } [data-stage="doubt"] .look { animation: doubt-look 2.2s ease-in-out infinite; }
+[data-stage="nervous"] .arm { animation: shake 0.28s linear infinite; }
+[data-stage="panic"] .arm { animation: shake 0.14s linear infinite; } [data-stage="panic"] .head { animation: shake 0.2s linear infinite; }
+[data-stage="nervous"] .led { animation: blink 1s steps(2, jump-none) infinite; } [data-stage="panic"] .led { animation: blink 0.5s steps(2, jump-none) infinite; } /* 2 blinks a second: under the 3 flashes limit */
+.sweat { animation: drop 1.1s ease-in infinite; } .sweat.b { animation-delay: -0.5s; }
+[data-stage="panic"] .sweat { animation-duration: 0.6s; }
+:is([data-stage="wait"], [data-stage="calm"], [data-stage="burnt"]) .eyes { animation: eyes 3.2s infinite; }
+.smoke { animation: smoke 2.4s ease-out infinite; opacity: 0.55; } .smoke.b { animation-delay: -0.8s; } .smoke.c { animation-delay: -1.6s; }
+[data-stage="win"] .head { animation: hop 0.5s ease-in-out infinite alternate; }
+[data-stage="boom"] .star { animation: boom 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; } [data-stage="boom"] .star.b { animation-delay: 0.08s; }
+[data-stage="boom"] :is(.body, .paw, .head, .bomb, .arm, .tail) { animation: none; opacity: 0; transition: opacity 150ms 100ms; }
+@keyframes tail { from { transform: rotate(-7deg); } to { transform: rotate(8deg); } }
+@keyframes doubt { 0%, 35%, 100% { transform: translate(0, 0); } 50%, 85% { transform: translate(5px, 13px); } }
+@keyframes doubt-look { 0%, 35%, 100% { transform: translate(3px, 4px); } 50%, 85% { transform: translate(4px, 6px); } }
+@keyframes shake { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(1.4px, -1px); } 50% { transform: translate(-1.2px, 0.8px); } 75% { transform: translate(0.8px, 1.2px); } }
+@keyframes blink { from { opacity: 1; } to { opacity: 0.35; } }
+@keyframes drop { 0% { transform: translateY(0) scale(0.4); opacity: 0; } 25% { transform: translateY(2px) scale(1); opacity: 1; } 100% { transform: translateY(30px) scale(0.9); opacity: 0; } }
+@keyframes eyes { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
+@keyframes smoke { from { transform: translateY(6px) scale(0.5); opacity: 0.7; } to { transform: translateY(-34px) scale(1.5); opacity: 0; } }
+@keyframes hop { to { transform: translateY(-5px); } }
+@keyframes boom { 0% { transform: scale(0.1); opacity: 1; } 45% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1.2) rotate(8deg); opacity: 0; } }
+body.held .cat * { animation-play-state: paused; }
+/* Reduced motion: one still pose per stage, no explosion (the script skips it). */
+body.still .cat *, body.still .sprite { animation: none !important; transition: none !important; }
+body.still .smoke.b { transform: translateY(-14px); } body.still .smoke.c { transform: translateY(-26px) scale(1.3); }
+
+/* ---------- Stages strip ---------- */
+.stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 16px; }
+.stage { padding: 12px 14px; display: grid; align-content: start; gap: 4px; }
+.stage b { font-family: "Fraunces", serif; font-size: 1.1rem; }
+.stage p { font-size: 0.875rem; color: var(--muted); }
+
+/* ---------- The Blender loop: 12 frames in one image, moved with steps() ---------- */
+.clip { aspect-ratio: 384 / 333; overflow: hidden; position: relative; }
+.sprite { display: block; position: absolute; height: 100%; width: 1200%; max-width: none; animation: frames 1s steps(12) infinite; }
+@keyframes frames { to { transform: translateX(-100%); } }
+body.held .sprite { animation-play-state: paused; }
+.duel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; }
+.sizes { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: 16px; }
+.sizes > div:first-child { width: min(340px, 100%); } .sizes > div:last-child { width: 150px; }
+</style>
+</head>
+<body>
+<template id="cat">
+<svg class="cat" viewBox="0 0 220 190" aria-hidden="true">
+  <g class="tail"><path class="line" d="M62 150C22 152 10 112 22 74" style="stroke:var(--edge);stroke-width:17"/><path class="line limb" d="M62 150C22 152 10 112 22 74"/></g>
+  <g class="body">
+    <ellipse class="fur" cx="104" cy="142" rx="44" ry="42"/><ellipse class="cream" cx="104" cy="148" rx="26" ry="30"/>
+    <path class="line limb" d="M72 126C60 120 56 114 58 108"/><path class="line limb" d="M136 128C150 122 154 112 152 102"/>
+  </g>
+  <g class="bomb">
+    <rect x="28" y="106" width="164" height="78" rx="9" fill="var(--shell)" stroke="light-dark(transparent, oklch(0.55 0.03 270))" stroke-width="1.5"/>
+    <path class="line" d="M40 111H180" stroke="oklch(0.55 0.035 270)" stroke-width="2.5"/>
+    <rect x="36" y="118" width="64" height="32" rx="4" class="steel"/><rect x="40" y="122" width="56" height="24" rx="2.5" class="dark"/>
+    <text class="led" x="68" y="140.5" text-anchor="middle">00:30</text>
+    <rect x="36" y="157" width="64" height="17" rx="3" fill="oklch(0.82 0.15 85)"/><path class="dark" d="M44 157H51L43 174H36ZM59 157H66L58 174H51ZM74 157H81L73 174H66ZM89 157H96L88 174H81Z"/>
+    <rect x="108" y="116" width="76" height="60" rx="4" class="steel"/><rect x="113" y="121" width="66" height="50" rx="2.5" class="dark"/>
+    <path class="line wire w1 whole" d="M117 134C128 130 136 138 146 134S164 131 175 134"/>
+    <g class="cut"><path class="line wire w1" d="M117 134C124 131 130 132 134 139"/><path class="line wire w1" d="M175 134C168 131 162 131 158 138"/></g>
+    <path class="line wire w2" d="M117 148C128 152 136 144 146 148S164 151 175 148"/><path class="line wire w3" d="M117 162C128 158 136 166 146 162S164 159 175 162"/>
+    <path class="steel" d="M113 129.5h6v9h-6zM113 143.5h6v9h-6zM113 157.5h6v9h-6zM173 129.5h6v9h-6zM173 143.5h6v9h-6zM173 157.5h6v9h-6z"/>
+  </g>
+  <g class="wreck">
+    <path class="line wire w1" d="M128 166C124 144 140 148 136 132"/><path class="line wire w2" d="M148 166C150 146 160 150 158 138"/><path class="line wire w3" d="M166 166C170 152 182 156 180 144"/>
+    <path d="M28 152L42 162L52 150L66 166L82 156L98 168L114 157L128 166L142 154L156 165L170 153L180 163L192 150V175A9 9 0 0 1 183 184H37A9 9 0 0 1 28 175Z" fill="var(--shell)" stroke="light-dark(transparent, oklch(0.55 0.03 270))" stroke-width="1.5"/>
+    <g style="transform:rotate(-14deg)"><rect x="40" y="160" width="44" height="20" rx="3" class="steel"/><rect x="43" y="163" width="38" height="14" rx="2" class="dark"/><path d="M50 170H58M66 170H74" stroke="oklch(0.6 0.02 270)" stroke-width="2.5"/></g>
+  </g>
+  <g transform="translate(26 -14)"><g class="head">
+    <path class="fur spikes" d="M50 48L48 22L62 38L68 12L79 34L90 12L95 38L110 22L107 48Z"/>
+    <g class="ear-l"><path class="fur" d="M26 62C20 40 22 22 28 16C40 20 54 32 60 42Z"/><path class="nose" d="M31 48C28 38 29 30 31 26C38 29 45 35 49 41Z"/></g>
+    <g class="ear-r"><path class="fur" d="M130 62C136 40 134 22 128 16C116 20 102 32 96 42Z"/><path class="nose" d="M125 48C128 38 127 30 125 26C118 29 111 35 107 41Z"/></g>
+    <ellipse class="fur" cx="78" cy="78" rx="58" ry="45"/>
+    <path class="line whisk" d="M44 93L10 88M44 98L12 104M112 93L146 88M112 98L144 104"/>
+    <path class="line brow brow-l" d="M42 51Q52 44 64 47"/><path class="line brow brow-r" d="M114 51Q104 44 92 47"/>
+    <g class="eyes">
+      <ellipse class="white" cx="56" cy="74" rx="17" ry="19"/><ellipse class="white" cx="100" cy="74" rx="17" ry="19"/>
+      <g class="look"><circle class="dark pupil" cx="57" cy="75" r="9"/><circle class="dark pupil" cx="101" cy="75" r="9"/></g>
+    </g>
+    <path class="line mouth glad" d="M44 78Q56 62 68 78M88 78Q100 62 112 78" style="stroke-width:4"/>
+    <ellipse class="cream" cx="69" cy="97" rx="13" ry="9"/><ellipse class="cream" cx="87" cy="97" rx="13" ry="9"/><path class="nose" d="M72 87H84L78 94Z"/>
+    <path class="line mouth m m-smile" d="M70 108Q78 114 86 108"/><path class="line mouth m m-flat" d="M71 111H85"/><path class="line mouth m m-wave" d="M66 111Q70 106 74 111T82 111T90 111"/>
+    <ellipse class="dark m m-open" cx="78" cy="111" rx="11" ry="8"/><path class="dark m m-joy" d="M64 105H92Q90 121 78 121T64 105Z"/>
+    <path class="sweat" d="M22 46C17 54 17 59 22 59S27 54 22 46Z" fill="oklch(0.78 0.11 235)"/><path class="sweat b" d="M142 50C137 58 137 63 142 63S147 58 142 50Z" fill="oklch(0.78 0.11 235)"/>
+  
+  </g></g>
+  <g class="paw"><ellipse class="cream" cx="57" cy="106" rx="15" ry="10"/><path class="line toe" d="M52 106V112M62 106V112"/></g>
+  <g class="arm">
+    <g class="pliers">
+      <g class="half-a"><path class="line grip" d="M143 112C133 104 131 92 135 76"/><path class="steel2" d="M142 108L150 116C160 122 160 134 149 144C149 137 149 133 146 128C144 122 139 117 138 113Z"/></g>
+      <g class="half-b"><path class="line grip" d="M151 112C161 104 163 92 159 76"/><path class="steel" d="M152 108L144 116C134 122 134 134 145 144C145 137 145 133 148 128C150 122 155 117 156 113Z"/></g>
+      <circle cx="147" cy="117" r="5.5" class="steel2"/><circle cx="147" cy="117" r="2" class="dark"/>
+    </g>
+    <path class="cream" d="M133 92C133 84 140 81 148 81S164 84 164 92V97C164 105 157 107 148 107S133 105 133 97Z"/><path class="line toe" d="M137 90H158M137 98H158"/>
+  </g>
+  <g fill="light-dark(oklch(0.6 0.01 60), oklch(0.75 0.01 60))"><circle class="smoke" cx="90" cy="20" r="8"/><circle class="smoke b" cx="120" cy="18" r="7"/><circle class="smoke c" cx="160" cy="140" r="10"/></g>
+  <g transform="translate(-30 0)">
+  <path class="star" d="M150 4L164 50L206 22L190 68L238 74L196 98L232 138L182 130L184 184L150 144L112 190L112 138L58 154L94 112L44 92L98 80L66 34L118 56Z" fill="oklch(0.68 0.19 38)"/>
+  <path class="star b" d="M149 40L158 74L184 58L176 86L206 94L178 106L192 132L162 124L154 152L138 126L108 138L120 110L90 98L122 88L108 60L138 74Z" fill="oklch(0.9 0.14 90)"/>
+  </g>
+  <g class="joy" stroke-linecap="round" stroke-width="4"><path stroke="oklch(0.75 0.17 150)" d="M184 62L194 54M188 76H201M176 50L180 38"/></g>
+</svg>
+</template>
+
+<template id="card">
+  <p class="who"><small class="js-label"></small><b>Ana</b><span>de 05:00</span></p>
+  <p class="clock js-clock"></p>
+  <div class="cat-slot js-cat"></div>
+  <div class="track"><i class="js-bar"></i></div>
+  <div class="ctl" aria-hidden="true"><span>❚❚</span><span>Siguiente</span></div>
+</template>
+
+<div class="wrap">
+  <div class="bar-top">
+    <h1>El gatito y la bomba</h1>
+    <button class="tool" id="play" type="button">Pausar</button>
+    <label class="scrub">Tiempo usado <input id="used" type="range" min="0" max="1.2" step="0.005" value="0"><output id="pct">0%</output></label>
+    <button class="tool" id="win" type="button">Terminar a tiempo</button>
+    <button class="tool" id="still" type="button" aria-pressed="false">Menos movimiento</button>
+    <button class="tool" id="theme" type="button" aria-pressed="false">Tema claro</button>
+  </div>
+  <p class="intro">Un turno de 5 minutos comprimido en 16 segundos. La barra de arriba mueve el tiempo a mano; al cruzar el 100% con el reloj andando, la bomba explota una sola vez. Las tarjetas y el flotante comparten el mismo reloj. Nada de esto está en la app todavía.</p>
+
+  <section class="section">
+    <h2>1. En la página</h2>
+    <p class="lead">Dos lugares para el gatito dentro de la tarjeta del que habla.</p>
+    <div class="board">
+      <div class="col"><h3>A · Al costado <span class="rec">Recomendada</span></h3><div class="app"><div class="now side"></div></div><p class="size"></p><p class="why">El reloj queda primero. La tarjeta crece entre 50 y 90 px sobre los 163 de hoy. En el celular el nombre baja debajo del reloj.</p></div>
+      <div class="col"><h3>B · Arriba</h3><div class="app"><div class="now top"></div></div><p class="size"></p><p class="why">El gatito se luce más, pero baja el reloj y empuja la lista de personas.</p></div>
+      <div class="col narrow"><h3>A en celular</h3><div class="app" style="padding:16px"><div class="now side"></div></div><p class="size"></p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>2. En el flotante</h2>
+    <p class="lead">Hoy la ventana mide 320×170 y está llena. Estos son los tamaños que pediría cada opción.</p>
+    <div class="board">
+      <div class="col narrow"><h3>A · 320×230 <span class="rec">Recomendada</span></h3><div class="app float" style="padding:0;height:230px"><div class="now side"></div></div><p class="why">Tapa menos pantalla durante la reunión.</p></div>
+      <div class="col narrow"><h3>B · 320×320</h3><div class="app float" style="padding:0;height:320px"><div class="now top"></div></div><p class="why">Gatito más grande, casi el doble de alto que hoy.</p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>3. Las etapas</h2>
+    <p class="lead">Dependen del porcentaje del tiempo, así valen igual para 1 o 60 minutos.</p>
+    <div class="stages" id="stages"></div>
+  </section>
+
+  <section class="section">
+    <h2>4. SVG o Blender</h2>
+    <p class="lead">La misma pose de pánico en los dos estilos, grande y al tamaño real del flotante (150 px).</p>
+    <div class="duel">
+      <div class="col"><h3>SVG + CSS</h3><div class="app sizes" data-stage="panic"><div class="js-fixed"></div><div class="js-fixed"></div></div></div>
+      <div class="col"><h3>Blender</h3><div class="app sizes"><div><div class="clip"><img class="sprite" src="gatito/panico.webp" alt=""></div></div><div><div class="clip"><img class="sprite" src="gatito/panico.webp" alt=""></div></div></div></div>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>SVG + CSS</th><th>Blender, en imágenes</th><th>three.js, en vivo</th></tr></thead>
+      <tbody>
+        <tr><th>Peso</th><td><span id="svg-size"></span> KB sin comprimir, con todas las etapas</td><td>178 KB solo este loop de 12 cuadros. Todas las etapas: cerca de 1 MB (estimado)</td><td>621 KB de librería (156 KB comprimida), más el modelo</td></tr>
+        <tr><th>Tensión</th><td>Continua</td><td>Por etapas, un loop para cada una</td><td>Continua</td></tr>
+        <tr><th>Tema claro y oscuro</th><td>Los colores cambian con el tema</td><td>Una sola imagen para los dos; lleva luz de borde</td><td>Se puede cambiar la luz</td></tr>
+        <tr><th>Sin conexión</th><td>Va dentro de la página</td><td>Hay que sumar las imágenes a la copia offline</td><td>Hay que sumar librería y modelo</td></tr>
+        <tr><th>Cambiar algo</th><td>Editar el dibujo</td><td>Volver a renderizar (script incluido)</td><td>Código, y Blender para el modelo</td></tr>
+        <tr><th>Dependencias y batería</th><td>Ninguna</td><td>Ninguna para quien usa la app</td><td>Una nueva, que hoy el proyecto no permite; dibuja en 3D todo el turno</td></tr>
+      </tbody></table></div>
+    <p class="lead">three.js no reemplaza a Blender: igual hay que modelar el gatito en algún lado, y three.js lo muestra en vivo. Sirve si la persona pudiera girarlo o tocarlo; acá es una escena fija.</p>
+  </section>
+
+  <section class="section">
+    <h2>5. Para decidir</h2>
+    <ul class="list">
+      <li><b>Estilo:</b> SVG o Blender.</li>
+      <li><b>Lugar:</b> A (al costado) o B (arriba).</li>
+      <li><b>La regla de no castigar al que se pasa:</b> acá el reloj sigue contando y nada se corta, pero el gatito queda chamuscado. Si se acepta, se anota en AGENTS.md y DESIGN.md.</li>
+      <li><b>Interruptor:</b> uno general en el menú del engranaje, encendido por defecto.</li>
+      <li><b>Final feliz:</b> al terminar a tiempo corta el cable y festeja. Probalo con «Terminar a tiempo».</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const BUDGET = 300, RUN = 16000, END = 1.3;
+const catTpl = $('cat').content, cardTpl = $('card').content;
+const STAGES = [
+  ['wait', 0, 'Esperando', 'Antes de arrancar. Bomba apagada.'],
+  ['calm', 0.15, 'Tranquilo', '0 a 40%'],
+  ['doubt', 0.5, 'Duda', '40 a 60%. ¿El rojo o el amarillo?'],
+  ['nervous', 0.7, 'Nervioso', '60 a 80%. Suda y le tiembla la mano.'],
+  ['panic', 1, 'Pánico', '80 a 100%. Empieza junto con el ámbar.'],
+  ['boom', 1, 'Explosión', 'Al llegar a cero, una sola vez. Cuadro fijo; se ve en las tarjetas.'],
+  ['burnt', 1, 'Quemado', 'Mientras dure el tiempo de más.'],
+  ['win', 0, 'A tiempo', 'Cortó el cable. Dura unos 2 segundos.'],
+];
+const stageAt = (used) => (used > 1 ? 'burnt' : used >= 0.8 ? 'panic' : used >= 0.6 ? 'nervous' : used >= 0.4 ? 'doubt' : 'calm');
+
+for (const card of document.querySelectorAll('.now')) {
+  card.append(cardTpl.cloneNode(true));
+  card.querySelector('.js-cat').append(catTpl.cloneNode(true));
+}
+for (const slot of document.querySelectorAll('.js-fixed')) {
+  slot.append(catTpl.cloneNode(true));
+  slot.querySelector('.cat').style.setProperty('--t', 1);
+}
+for (const [stage, t, name, text] of STAGES) {
+  const el = document.createElement('div');
+  el.className = 'app stage';
+  el.dataset.stage = stage;
+  el.append(catTpl.cloneNode(true));
+  el.querySelector('.cat').style.setProperty('--t', t);
+  if (stage === 'boom') for (const s of el.querySelectorAll('.star')) s.style.animation = 'none'; // a still of the peak, not a loop of flashes
+  const b = document.createElement('b'), p = document.createElement('p');
+  b.textContent = name; p.textContent = text;
+  el.append(b, p);
+  $('stages').append(el);
+}
+
+const cards = [...document.querySelectorAll('.now')];
+const pad = (n) => String(n).padStart(2, '0');
+const fmt = (s) => `${pad(Math.floor(s / 60))}:${pad(Math.floor(s % 60))}`;
+let used = 0, playing = true, boomUntil = 0, winUntil = 0, last = performance.now();
+
+function paint(now) {
+  const stage = now < winUntil ? 'win' : now < boomUntil ? 'boom' : used === 0 ? 'wait' : stageAt(used);
+  const over = used > 1, spoken = used * BUDGET;
+  const clock = over ? `+${fmt(spoken - BUDGET)}` : fmt(Math.ceil(BUDGET - spoken));
+  for (const card of cards) {
+    if (card.dataset.stage !== stage) card.dataset.stage = stage;
+    card.querySelector('.cat').style.setProperty('--t', stage === 'win' ? 0 : Math.min(1, used).toFixed(3));
+    card.querySelector('.js-clock').textContent = clock;
+    if (!over) card.querySelector('.led').textContent = clock; // the bomb shows the same time
+    card.querySelector('.js-label').textContent = stage === 'win' ? 'Listo' : stage === 'wait' ? 'Le toca a' : playing ? 'Habla' : 'En pausa';
+    card.querySelector('.js-bar').style.transform = `scaleX(${over ? 1 : 1 - used})`;
+  }
+  $('used').value = used;
+  $('pct').textContent = `${Math.round(used * 100)}%`;
+}
+function frame(now) {
+  const dt = Math.min(now - last, 100);
+  last = now;
+  if (playing && now >= winUntil) {
+    const before = used;
+    used += dt / RUN;
+    // Only a crossing seen while the clock runs explodes; dragging or reloading past it goes straight to burnt.
+    if (before <= 1 && used > 1 && !document.body.classList.contains('still')) boomUntil = now + 1100;
+    if (used > END) used = 0.001;
+  }
+  paint(now);
+  requestAnimationFrame(frame);
+}
+function setPlaying(on) {
+  playing = on;
+  $('play').textContent = on ? 'Pausar' : 'Seguir';
+  document.body.classList.toggle('held', !on);
+}
+$('play').addEventListener('click', () => setPlaying(!playing));
+$('used').addEventListener('input', (e) => { playing = false; $('play').textContent = 'Seguir'; document.body.classList.remove('held'); used = Number(e.target.value); boomUntil = winUntil = 0; });
+$('win').addEventListener('click', () => { if (used > 1) used = 0.7; setPlaying(true); boomUntil = 0; winUntil = performance.now() + 2200; setTimeout(() => (used = 0.001), 2200); });
+function toggle(id, cls) { $(id).addEventListener('click', () => $(id).setAttribute('aria-pressed', String(document.body.classList.toggle(cls)))); }
+toggle('still', 'still');
+toggle('theme', 'light');
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('still').click();
+const css = document.querySelector('style').textContent;
+$('svg-size').textContent = Math.ceil(($('cat').innerHTML.length + css.slice(css.indexOf('The cat.'), css.indexOf('Stages strip')).length) / 1024);
+requestAnimationFrame(frame);
+function measure() { for (const card of document.querySelectorAll('.col .now')) {
+  const size = card.closest('.col').querySelector('.size');
+  if (size) size.textContent = `Tarjeta: ${Math.round(card.getBoundingClientRect().height)} px de alto, ${Math.round(card.getBoundingClientRect().width)} px de ancho`;
+} }
+addEventListener('resize', measure);
+measure();
+</script>
+</body>
+</html>

@@ -24,6 +24,7 @@ src/
     lists.ts             Saved lists and their people; validates and migrates stored data
     turns.ts             The speaking-time day, absences, finishing a day, the ranking, stored-data validation
     clock.ts             mm:ss formatting (elapsed, and time remaining)
+    cat.ts               Which pose the cat takes for the share of time used, and when the bomb goes off
     backup.ts            Backup file format, validation and import rules
     icons.ts             The SVG icons, shared by the scripts, the page markup and the help page
   scripts/               Browser code: reads the clock, touches the DOM and storage
@@ -34,6 +35,7 @@ src/
     turns.ts             Turns UI, 250 ms tick, tab title, hooks the floating window and the wake lock
     tiles.ts             The day's rows: built from a <template>, rebuilt only when people, order or names change
     float.ts             Moves the "speaking now" card into a Picture-in-Picture window
+    cat.ts               The cat on the speaker card: sets `data-cat`, `--t` and the bomb's digits (cat.css animates); the choice to show it (`ronda.cat`)
     ranking.ts           Podium, table, history, minimum days, reset, share (loaded by turns.ts the first time Ranking opens)
     share-image.ts       Draws the ranking as a 4:5 PNG on a canvas
     share.ts             System share sheet, copy, file download
@@ -43,7 +45,7 @@ src/
     confirm.ts, notify.ts, pwa.ts
     wakelock.ts          Screen lock while a turn runs, and the person's choice to keep it (`ronda.screen`)
   sw/worker.js           Service worker source
-  styles/global.css      Imports every style file in cascade order (keep it): base, panel, draw, turns, ranking, docs; then motion
+  styles/global.css      Imports every style file in cascade order (keep it): base, panel, draw, turns, cat, ranking, docs; then motion
   styles/*.css           One file per area; base.css holds the tokens
 tests/                   node:test for everything in src/lib
 ```
@@ -65,6 +67,7 @@ Everything is in `localStorage`. Values read back are validated by the same pars
 | `ronda.turns.v1` | `{ [listId]: ListTurns }`, see below. |
 | `ronda.theme` | `system`, `light` or `dark`. |
 | `ronda.screen` | `off` when the person turned off keeping the screen on while someone speaks; anything else (or missing) means on. |
+| `ronda.cat` | `on` when the person turned on the cat and the bomb; anything else (or missing) means off. |
 | `ronda.lang` | `es` or `en`, the last language chosen with the switch. Only an explicit choice redirects, to the same page in that language (`/` ↔ `/en/`, `/documentation/` ↔ `/en/documentation/`). |
 | `ronda.preferences.v1` | Legacy single list. Read once and moved into `ronda.lists.v1`. |
 | `ronda.timer.v1` | Legacy general timer. Removed on load. |
@@ -145,6 +148,7 @@ When the format changes, raise `BACKUP_VERSION` and keep reading the old one.
 - The page's `<link>` and `<style>` elements and the `<html>` attributes (theme, language) are copied into the new window.
 - While floating, the 250 ms tick is started with the **floating window's** `setInterval`: a hidden tab gets its timers throttled, the floating window does not. The clock itself never depends on the tick (see "What is stored").
 - The window opens only from a click, in a secure context (HTTPS or `localhost`), in Chrome or Edge on desktop. It does not exist in Safari or Firefox, and on a plain-HTTP address such as `http://192.168.x.x:4710`. In those cases the Float button is hidden.
+- The window asks for 320×230 with the cat and 320×170 without it; made shorter than 200 px it hides the cat. Moving the card restarts its CSS animations, so the cat's short scenes (explosion, cheer) end when the card moves: the resting pose is what shows on the other side.
 - It closes by itself when the day is finished or discarded.
 
 ## Offline (PWA)
