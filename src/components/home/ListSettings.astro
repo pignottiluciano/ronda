@@ -1,0 +1,17 @@
+---
+// The settings that belong to the list on screen (the menu's first section). turns.ts fills the list name and the switches.
+import SettingSwitch from '../SettingSwitch.astro';
+import type { Messages } from '../../i18n/messages';
+
+interface Props {
+  t: Messages;
+}
+const { t } = Astro.props;
+---
+
+<section id="settings-list" class="set-sec" aria-labelledby="settings-list-title">
+  <h2 id="settings-list-title" class="set-title">{t.settingsListTitle} · <b id="settings-list-name"></b></h2>
+  <div id="set-float-row" hidden><SettingSwitch id="set-float" label={t.settingsFloatNext} /></div>
+  <SettingSwitch id="set-page" label={t.settingsPageNext} hint={t.settingsPageNextHint} />
+  <SettingSwitch id="set-draft" label={t.settingsOpenDraft} />
+</section>

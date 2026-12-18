@@ -136,7 +136,7 @@ Voice: plain, direct, Spanish first (`es`) with `en` parity in `src/i18n/message
 sections. Text only, written for the person using the app, with the app's own icons inline (`.ic`, a 1.4em box centered
 on the line) and keys as `<kbd>`. Button names match the labels in `messages.ts` so people find them on screen; when a
 feature changes, update `DocsEs.astro` and `DocsEn.astro`. Not chosen: screenshots (they go stale) and live mocks (cost).
-Under 640px (40rem) the header is the brand and one "⋯" menu button: the help link, ES/EN and the theme live in that menu (brand, ES/EN, theme and the link needed 364px). From 40rem they sit in the header, the link with its full text.
+The header is the brand, the help link and a gear. The gear opens the settings menu: a popover under the button from 640px (40rem), a sheet from the bottom under it. Under 40rem the help link moves into the menu, so the header is the brand and the gear. The menu has *This list* (named with the list, shown first and only when the list has turns) and *General* (screen lock, theme, language); switches apply at once, with no Save. Chosen from three mocks (`docs/ajustes.html`): the popover was the lightest; a dialog and a tabbed side panel were not chosen.
 
 ## Generic-tells review
 - Podium: kept because it makes the score scannable and is the base of the share image; there are no medals or confetti.

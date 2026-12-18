@@ -5,8 +5,8 @@ import { formatClock, formatRemaining } from '../lib/clock';
 import { shuffle } from '../lib/draw';
 import type { SavedList } from '../lib/lists';
 import {
-  BUDGET_PRESETS, MAX_BUDGET_MINUTES, cancelSession, draftOrder, drawDraft, emptyTurns, finish, handOver, isValidBudgetMinutes, moveDraft,
-  nextId, pause, queue, setAbsent, setBudgetMinutes, setOrder, speak, spokenMs, startSession, syncPeople, type ListTurns, type TurnsStore,
+  BUDGET_PRESETS, MAX_BUDGET_MINUTES, cancelSession, draftOrder, drawDraft, emptyTurns, finish, handOver, hidesNext, isValidBudgetMinutes, moveDraft,
+  nextId, pause, queue, setAbsent, setBudgetMinutes, setOrder, setReveal, speak, spokenMs, startSession, syncPeople, type ListTurns, type TurnsStore,
 } from '../lib/turns';
 import { confirmAction } from './confirm';
 import { createFloat, floatSupported } from './float';
@@ -14,7 +14,7 @@ import { createQueueEditor } from './queue-editor';
 import type { RankingView } from './ranking';
 import { readTurns, writeTurns } from './storage';
 import { createTiles, type TileState } from './tiles';
-import { holdScreen, releaseScreen } from './wakelock';
+import { holdScreen, releaseScreen, screenKept, setScreenKept } from './wakelock';
 
 export interface TurnsHost {
   list(): SavedList;
@@ -172,11 +172,11 @@ export function initTurns(host: TurnsHost) {
     custom.value = (BUDGET_PRESETS as readonly number[]).includes(minutes) ? '' : String(minutes);
     for (const radio of orderField.querySelectorAll<HTMLInputElement>('input')) radio.checked = radio.value === current.order;
     const review = reviewing(current);
-    // The drawn order stays folded, so nobody sees who opens or who follows. The list order is not a secret: open.
-    const view = `${listId()}:${review}`;
+    // The drawn order stays folded, so nobody sees who opens or who follows, unless the list reveals it. The list order is not a secret: open.
+    const view = `${listId()}:${review}:${current.reveal.draft}`;
     if (queueBox.dataset.view !== view) {
       queueBox.dataset.view = view;
-      queueFold.open = !review;
+      queueFold.open = !review || current.reveal.draft;
     }
     orderHint.textContent = current.order === 'list' ? t.queueHint : review ? t.queueHintDraft : t.turnsHintDraw;
     queueBox.hidden = current.order !== 'list' && !review;
@@ -197,8 +197,8 @@ export function initTurns(host: TurnsHost) {
   // Tiles are rebuilt when who is in the day changes; every tick only repaints them.
   function renderTiles(current: ListTurns) {
     const everyone = ids();
-    // A drawn order is not given away: the tiles follow the list, not the line.
-    const present = current.order === 'draw' ? everyone.filter((id) => !current.absent.includes(id)) : queue(current, everyone);
+    // A drawn order is not given away (unless the list reveals it): the tiles follow the list, not the line.
+    const present = hidesNext(current, false) ? everyone.filter((id) => !current.absent.includes(id)) : queue(current, everyone);
     const line = [...present, ...everyone.filter((id) => current.absent.includes(id))];
     tiles.show(line.map((id) => ({ id, name: nameOf(id) })));
   }
@@ -209,7 +209,7 @@ export function initTurns(host: TurnsHost) {
     if (!session) return;
     const budget = session.budgetMs;
     const up = nextId(current, ids());
-    const secret = current.order === 'draw'; // who is next stays hidden until they get the floor
+    const secret = hidesNext(current, false); // who is next stays hidden until they get the floor
     let sum = 0;
     for (const id of tiles.ids()) {
       const ms = spokenMs(current, id, at);
@@ -256,8 +256,8 @@ export function initTurns(host: TurnsHost) {
     pauseButton.setAttribute('aria-label', actLabel);
     pauseButton.title = actLabel;
     nextButton.dataset.quiet = String(waiting || paused); // the clock is the next press, so passing the floor steps back
-    // The floating window is what gets shown around: it never says who is next, whatever the order.
-    const upName = up === null || secret || float.isOpen() ? undefined : nameOf(up);
+    // The button is in one place at a time, the page or the floating window (which is what gets shown around): each hides the name by its own setting.
+    const upName = up === null || hidesNext(current, float.isOpen()) ? undefined : nameOf(up);
     const nextText = up === null ? t.turnsAllSpoke : activeId === null ? t.turnsBegin(upName) : t.turnsNext(upName);
     nextLabel.textContent = nextText;
     nextButton.title = nextText; // a long name is cut to two lines on the button
@@ -291,7 +291,7 @@ export function initTurns(host: TurnsHost) {
     if (running && !ticker) {
       ticker = { win: host, id: host.setInterval(() => (mode === 'turns' || float.isOpen() ? paint(Date.now()) : syncTitleOnly()), 250) };
     }
-    if (running) void holdScreen();
+    if (running && screenKept()) void holdScreen();
     else releaseScreen();
     if (!running) document.title = pageTitle;
   }
@@ -327,12 +327,34 @@ export function initTurns(host: TurnsHost) {
       paint(Date.now());
     }
     floatButton.hidden = !floatSupported() || !session;
+    renderSettings(current);
     const floatLabel = float.isOpen() ? t.floatBack : t.floatOpen;
     floatButton.setAttribute('aria-label', floatLabel);
     floatButton.title = floatLabel;
     if (mode === 'ranking') void renderRanking();
     syncRuntime();
   }
+
+  // ---- Settings (the gear in the header): what this list reveals, and the screen lock ----
+
+  const revealSwitches = { nextOnFloat: $<HTMLInputElement>('set-float'), nextOnPage: $<HTMLInputElement>('set-page'), draft: $<HTMLInputElement>('set-draft') };
+  const screenSwitch = $<HTMLInputElement>('set-screen');
+  $('set-float-row').hidden = !floatSupported(); // there is no floating window to configure in this browser
+
+  function renderSettings(current: ListTurns) {
+    $('settings-list').hidden = !host.list().turns; // without turns there is nothing of the list to set
+    $('settings-list-name').textContent = host.list().name;
+    for (const [key, input] of Object.entries(revealSwitches)) input.checked = current.reveal[key as keyof typeof current.reveal];
+    revealSwitches.nextOnPage.disabled = current.order === 'list'; // the list order is already in plain view
+    revealSwitches.draft.disabled = current.order === 'list';
+    screenSwitch.checked = screenKept();
+  }
+
+  for (const [key, input] of Object.entries(revealSwitches)) {
+    input.addEventListener('change', () => update(setReveal(turns(), key as keyof typeof revealSwitches, input.checked)));
+  }
+  $('settings-menu').addEventListener('beforetoggle', () => renderSettings(turns())); // a rename does not render the turns: catch up on open
+  screenSwitch.addEventListener('change', () => (setScreenKept(screenSwitch.checked), syncRuntime()));
 
   const editPeople = $<HTMLButtonElement>('people-edit');
   function setEditing(on: boolean) {
