@@ -19,6 +19,7 @@ const t = messages[lang];
 
 <Base lang={lang} paths={{ es: '/', en: '/en/' }} title={t.pageTitle} description={t.description}>
   <ListSettings t={t} slot="settings-list" />
+  <DataSection t={t} slot="settings-data" />
   <SettingSwitch slot="settings-general" id="set-screen" label={t.settingsScreen} hint={t.settingsScreenHint} />
   <SettingSwitch slot="settings-general" id="set-cat" label={t.settingsCat} hint={t.settingsCatHint} />
 
@@ -26,7 +27,7 @@ const t = messages[lang];
     <div id="tabs" class="tabs-scroll">
       <button type="button" class="tab" aria-current="true">{t.defaultListName(1)}<small>0</small></button>
     </div>
-    <button type="button" id="new-list" class="tab add">+ {t.newList}</button>
+    <button type="button" id="new-list" class="tab add" aria-label={t.newList}><span aria-hidden="true">+</span><span class="add-text">{t.newList}</span></button>
   </nav>
 
   <main id="layout" class="layout" data-mode="draw">
@@ -45,7 +46,6 @@ const t = messages[lang];
     </div>
   </main>
 
-  <DataSection t={t} />
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <Fragment slot="after">

@@ -2,6 +2,27 @@
 
 Notable changes to Ronda. Versions follow semver; dates are when the release reached `main`.
 
+## Unreleased
+
+### Changed
+- **Removing people asks first.** The × on a person, Backspace twice and **Clear list** now open a confirmation: someone removed leaves the ranking, and adding the name again does not bring their saved days back.
+- **Backup moved into Settings.** Export and Import are the last section of the gear's menu, no longer at the bottom of the page.
+- **On a wide screen only the people scroll during a day.** The clock and the buttons to finish or discard stay in sight, and the list follows whoever gets the floor. Short windows and phones scroll as before.
+
+- **Start turns starts the clock.** The first person's time runs at once, with no second "Start" to press; **Undo** goes back to the setup with the same order.
+- **A shorter setup on a phone.** A list that already has people shows them folded into one line with **Edit**, so the start button is on the first screen.
+- **The explanations in the setup go away after the first saved day.** With the order *As listed* the note stays, because moving people there changes the list.
+
+- **The ranking opens on the podium.** How it is scored and the image buttons moved below the table.
+- **Only the people who matter now have color in the turns list.** The rings of those waiting or done are grey; coral, green and amber are for whoever is next, speaking or paused.
+- **"Not here" has a clearer icon:** a crossed-out person instead of a "no entry" sign.
+- **List tabs on a phone fade where they scroll**, and with several lists the add button is just "+", so more names fit.
+- **More people fit on screen during a day.** Same layout with less air: shorter rows and tighter margins around the header, the tabs and the clock.
+- **The day's total time is gone** from above the clock: it took a row and nobody needed it during the meeting.
+
+### Fixed
+- **Backup messages show on lists without turns.** The result of an export or an import error was only announced to screen readers there.
+
 ## 0.4.0 — 2026-12-18
 
 ### Added

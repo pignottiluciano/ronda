@@ -40,7 +40,6 @@ try {
 export function initTurns(host: TurnsHost) {
   const layout = $('layout');
   const modes = $<HTMLFieldSetElement>('modes');
-  const total = $('turns-total');
   const setup = $('turns-setup');
   const live = $('turns-live');
   const presets = $('budget-presets');
@@ -50,6 +49,7 @@ export function initTurns(host: TurnsHost) {
   const redrawButton = $<HTMLButtonElement>('turns-redraw');
   const orderField = $<HTMLFieldSetElement>('turn-order');
   const orderHint = $('order-hint');
+  const startHint = $('start-hint');
   const queueBox = $('queue');
   const queueFold = queueBox.querySelector('details')!;
   const queueCount = $('queue-count');
@@ -78,6 +78,7 @@ export function initTurns(host: TurnsHost) {
   let store: TurnsStore = readTurns(host.listIds());
   const drawOption = modes.querySelector<HTMLElement>('input[value="draw"]')!.parentElement!;
   let mode: Mode = 'draw';
+  let shownView = ''; // list, mode and day on screen the last time render() ran
   let ticker: { win: Window; id: number } | undefined;
   const overAnnounced = new Set<string>(); // "startedAt:personId", so a person is told once per day
 
@@ -210,6 +211,10 @@ export function initTurns(host: TurnsHost) {
     } else startButton.textContent = current.order === 'draw' ? t.turnsDraw : t.turnsStart;
     redrawButton.hidden = !review;
     const saved = current.sessions.length;
+    // The explanations are for the first day. The list order keeps its own: moving people there changes the list.
+    startHint.hidden = saved > 0;
+    orderHint.hidden = saved > 0 && current.order !== 'list';
+    orderHint.parentElement!.hidden = orderHint.hidden && startHint.hidden;
     days.hidden = saved === 0;
     days.textContent = saved === 0 ? '' : t.turnsDays(saved);
   }
@@ -231,10 +236,8 @@ export function initTurns(host: TurnsHost) {
     const up = nextId(current, ids());
     const secret = hidesNext(current, false); // who is next stays hidden until they get the floor
     const cutting = isPassing(); // the speaker is done, and the floor passes when the wire is cut
-    let sum = 0;
     for (const id of tiles.ids()) {
       const ms = spokenMs(current, id, at);
-      sum += ms;
       const away = current.absent.includes(id);
       const active = session.activeId === id;
       const running = active && session.activeSince !== null;
@@ -284,8 +287,7 @@ export function initTurns(host: TurnsHost) {
     const nextText = up === null ? t.turnsAllSpoke : activeId === null ? t.turnsBegin(upName) : t.turnsNext(upName);
     nextLabel.textContent = nextText;
     nextButton.title = nextText; // a long name is cut to two lines on the button
-    total.hidden = false;
-    total.textContent = t.turnsTotal(formatClock(sum));
+    tiles.follow(activeId);
 
     const running = activeId !== null && session.activeSince !== null;
     if (running && activeOver) {
@@ -341,8 +343,14 @@ export function initTurns(host: TurnsHost) {
     live.hidden = !session;
     // On a phone a day in progress folds the people box into one line, so the clock is on the first screen.
     layout.dataset.live = String(session && mode === 'turns');
-    if (!session) setEditing(false);
-    total.hidden = !session;
+    // Another list, mode or day closes the people box. A list that already has people starts folded on a phone; one being
+    // filled stays open, since this does not run again while names are added.
+    const view = `${listId()}:${mode}:${session}`;
+    if (view !== shownView) {
+      shownView = view;
+      setEditing(false);
+      layout.toggleAttribute('data-folded', ids().length >= 2);
+    }
     if (mode === 'turns') renderBudget(current);
     if (!session) float.close();
     else if (mode === 'turns' || float.isOpen()) {
@@ -463,8 +471,13 @@ export function initTurns(host: TurnsHost) {
       say(t.queueDrawn);
       return update(drawDraft(turns(), shuffle(ids())));
     }
+    // Starting the day starts the first person's clock too; Undo goes back to the setup, order included.
+    const wasTouched = touched;
     touched = false;
-    update(startSession(turns(), ids(), Date.now(), line ?? [])); // list order needs none (startSession keeps the list's)
+    const at = Date.now();
+    const started = startSession(turns(), ids(), at, line ?? []); // list order needs none (startSession keeps the list's)
+    const first = nextId(started, ids())!; // someone is present, checked above
+    stepWithUndo(t.turnsSpeaking(nameOf(first)), speak(started, first, at), () => (touched = wasTouched));
   });
 
   redrawButton.addEventListener('click', async () => {

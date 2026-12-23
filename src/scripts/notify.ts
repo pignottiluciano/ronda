@@ -24,6 +24,7 @@ toast.addEventListener('focusin', () => clearTimeout(timer));
 
 export function notify(message: string, undo?: () => void) {
   clearTimeout(timer);
+  delete toast.dataset.echo;
   if (!message) return clear();
   const text = document.createElement('span');
   text.textContent = message;

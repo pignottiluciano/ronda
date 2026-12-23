@@ -9,7 +9,7 @@
 .hint { font-size: var(--t-xs); color: var(--muted); }
 .hint.is-warning { color: var(--ink); }
 
-/* A day in progress folds the people box into one line, so the clock leads. On a phone the ranking folds it too,
+/* A day in progress folds the people box into one line, so the clock leads. On a phone the ranking and the setup of a list that already has people fold it too,
    and a meeting also hides the list tabs, name and modes, keeping the clock pinned on top. */
 .people-summary { display: none; align-items: center; justify-content: space-between; gap: var(--s3); min-height: var(--tap); margin-top: var(--s4); padding: 0 var(--s2) 0 var(--s3); border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .people-summary .btn { min-height: var(--tap); border-color: transparent; color: var(--accent-ink); }
@@ -26,13 +26,13 @@
   .layout[data-live='true'] .people-summary { margin-top: 0; }
   .layout[data-live='true'] .turns { margin-top: 0; padding-top: 0; }
   .layout[data-live='true'] #now { position: sticky; top: var(--s2); z-index: 5; }
-  .layout[data-mode='ranking'] .lede { display: none; }
-  .layout[data-mode='ranking'] .people-summary { display: flex; }
-  .layout[data-mode='ranking']:not([data-editing]) #draw-form { display: none; }
-  .layout[data-mode='ranking'][data-editing] #draw-form { margin-top: var(--s4); }
+  .layout:is([data-mode='ranking'], [data-mode='turns'][data-folded]) .lede { display: none; }
+  .layout:is([data-mode='ranking'], [data-mode='turns'][data-folded]) .people-summary { display: flex; }
+  .layout:is([data-mode='ranking'], [data-mode='turns'][data-folded]):not([data-editing]) #draw-form { display: none; }
+  .layout:is([data-mode='ranking'], [data-mode='turns'][data-folded])[data-editing] #draw-form { margin-top: var(--s4); }
 }
 @media (min-width: 56.25rem) {
-  .layout[data-live='true'] .now-clock { font-size: clamp(4rem, 7vw, 6rem); }
+  .layout[data-live='true'] .now-clock { font-size: clamp(4rem, 6vw, 5rem); }
 }
 .callout { padding: var(--s3) var(--s4); border-left: 3px solid var(--accent); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--accent-soft); font-size: var(--t-sm); }
 

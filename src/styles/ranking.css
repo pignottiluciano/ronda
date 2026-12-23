@@ -23,6 +23,9 @@
 .rank-avg { display: grid; grid-template-columns: minmax(2.5rem, 1fr) 3.2em; align-items: center; gap: var(--s2); }
 .rank-avg .bar { height: 6px; }
 .rank-avg span { text-align: right; }
+.rank-notes { display: grid; gap: var(--s1); }
+.ranking .result-actions { flex-wrap: wrap; }
+.ranking .result-actions:not(:has(:not([hidden]))) { display: none; }
 .rank-few h3, .rank-history h3 { font-size: var(--t-md); font-family: var(--font); letter-spacing: 0; }
 .few, .history { list-style: none; margin: var(--s2) 0 0; padding: 0; display: grid; }
 .few li { display: flex; justify-content: space-between; gap: var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--line); font-size: var(--t-sm); color: var(--muted); }
