@@ -5,6 +5,7 @@ import {
   activeList, addList, clearPeople, movePerson, removeList, renameList, setActive, setTurns, updateList, type ListStore,
 } from '../lib/lists';
 import { NOTICE_KEY, readStore, writeStore } from './storage';
+import { confirmAction } from './confirm';
 import { notify } from './notify';
 import { createPeopleEditor } from './people-editor';
 import { shareText } from './share';
@@ -36,6 +37,7 @@ let turns: ReturnType<typeof initTurns>;
 function setStatus(message: string, undo?: () => void) {
   status.textContent = message;
   notify(message, undo);
+  $('toast').dataset.echo = ''; // the status line shows it too
 }
 
 function persist() {
@@ -240,7 +242,9 @@ $('share').addEventListener('click', async () => {
   if (outcome === 'failed') setStatus(t.shareFailed);
 });
 
-$('clear').addEventListener('click', () => {
+$('clear').addEventListener('click', async () => {
+  const total = people().length;
+  if (total && !(await confirmAction({ title: t.clearTitle, body: t.clearBody(total), confirm: t.clearConfirm }))) return;
   showError(null);
   commit(clearPeople(store, activeList(store).id));
   peopleEditor.cleared();
@@ -301,10 +305,17 @@ listNameInput.addEventListener('keydown', (event) => {
   }
 });
 
-// The backup code loads only when someone uses it.
+// The backup code loads only when someone uses it. The settings menu closes first: it would cover the message.
+const settingsMenu = $('settings-menu');
 const backupFile = $<HTMLInputElement>('backup-file');
-$('backup-export').addEventListener('click', async () => (await import('./backup')).exportBackup());
-$('backup-import').addEventListener('click', () => backupFile.click());
+$('backup-export').addEventListener('click', async () => {
+  settingsMenu.hidePopover();
+  (await import('./backup')).exportBackup();
+});
+$('backup-import').addEventListener('click', () => {
+  settingsMenu.hidePopover();
+  backupFile.click();
+});
 backupFile.addEventListener('change', async () => {
   const file = backupFile.files?.[0];
   backupFile.value = ''; // so choosing the same file again fires change again

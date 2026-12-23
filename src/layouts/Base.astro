@@ -120,6 +120,8 @@ const url = (l: Lang) => new URL(paths[l], Astro.site);
             {/* Under 40rem the header has no room for the link. */}
             <a class="set-row set-help" href={lang === 'es' ? '/documentation/' : '/en/documentation/'} aria-current={help ? 'page' : undefined}>{t.helpLink}</a>
           </section>
+          {/* Only the app page fills this one: the backup. */}
+          <slot name="settings-data" />
         </div>
       </header>
 
