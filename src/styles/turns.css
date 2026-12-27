@@ -11,7 +11,7 @@
 
 /* ---------- Mode tabs: the title of the right column ---------- */
 .stage { min-width: 0; }
-.modes { display: flex; gap: var(--s5); margin: 0 0 var(--s5); padding: 0; border: 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.modes { display: flex; gap: var(--s5); margin: 0 0 var(--s4); padding: 0; border: 0; border-bottom: 1px solid var(--line); min-width: 0; }
 .modes label { position: relative; margin-bottom: -1px; padding-bottom: var(--s2); border-bottom: 2px solid transparent; transition: border-color 150ms ease-out; }
 .modes label:has(input:checked) { border-bottom-color: var(--accent); }
 .modes input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -19,9 +19,6 @@
 .modes label:hover span { color: var(--ink); }
 .modes input:checked + span { color: var(--ink); }
 .modes label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
-/* The tabs are the title, so the panels' own head only holds what sits beside it (the day's total, the ranking's actions). */
-.turns .results-head, .ranking .results-head { margin-bottom: 0; justify-content: flex-end; }
-.turns .results-head:has(:is(.count, button):not([hidden])), .ranking .results-head:has(:is(.count, button):not([hidden])) { margin-bottom: var(--s4); }
 
 /* Each mode owns its area; a list without turns never leaves "draw". */
 .layout:not([data-mode='draw']) .draw-only,
@@ -32,7 +29,7 @@
 /* ---------- Turns ---------- */
 .turns { min-width: 0; scroll-margin-top: var(--s4); }
 .turns-setup { display: grid; gap: var(--s4); max-width: 32rem; } /* one right edge for the controls, the line and the buttons */
-.turns-live { display: grid; gap: var(--s5); }
+.turns-live { display: grid; gap: var(--s3); }
 .order-field { margin: 0; padding: 0; border: 0; min-width: 0; }
 .order-field legend { margin-bottom: var(--s2); padding: 0; }
 .order-field .seg { margin: 0; }
@@ -48,7 +45,7 @@
 
 /* Who has the floor: name, clock counting up, and the share of the budget used. */
 /* One strip: the clock first, then who has the floor, the float button; the bar and the controls below. */
-.now { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'clock who float' 'bar bar bar' 'ctl ctl ctl'; align-items: center; gap: var(--s3) var(--s4); padding: var(--s3) var(--s4) var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.now { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'clock who float' 'bar bar bar' 'ctl ctl ctl'; align-items: center; gap: var(--s3) var(--s4); padding: var(--s3) var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .now-who { grid-area: who; display: grid; min-width: 0; line-height: 1.2; }
 .now-float { grid-area: float; }
 .now > .bar { grid-area: bar; }
@@ -104,17 +101,18 @@
 
 /* The people of the day, one row each on every screen: ring, name and state, time, and the away toggle as an icon.
    Each person keeps their place in the speaking order; only the state changes. */
-.tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.375rem; }
 .tile { --tile-bg: var(--surface); --arc: var(--accent); display: flex; align-items: center; background: var(--tile-bg); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.tile:is([data-state='waiting'], [data-state='done']) { --arc: var(--control); } /* color is for whoever has the floor or is next */
 .tile[data-state='speaking'] { --tile-bg: var(--go-soft); --arc: var(--go); border-color: var(--go); }
 .tile[data-state='holding'] { --tile-bg: var(--accent-soft); border-color: var(--accent); border-style: dashed; }
 .tile[data-state='paused'] { --tile-bg: var(--hold-soft); --arc: var(--hold-ink); border-color: var(--hold-ink); }
 .tile[data-state='absent'] { --tile-bg: var(--bg); border-style: dashed; color: var(--muted); }
 .tile[data-over='true'] { --arc: var(--danger); }
-.tile-main { flex: 1; min-width: 0; min-height: 3.5rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'ring name time' 'ring state time'; align-items: center; column-gap: var(--s3); padding: var(--s1) var(--s3); border: 0; background: transparent; cursor: pointer; text-align: left; }
+.tile-main { flex: 1; min-width: 0; min-height: 2.875rem; line-height: 1.25; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'ring name time' 'ring state time'; align-items: center; column-gap: var(--s3); padding: var(--s1) var(--s3); border: 0; background: transparent; cursor: pointer; text-align: left; }
 .tile-main:disabled { cursor: default; }
-.ring { grid-area: ring; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: conic-gradient(var(--arc) calc(var(--p, 0) * 1%), var(--line) 0); display: grid; place-items: center; }
-.ring::after { content: ''; width: 1.625rem; height: 1.625rem; border-radius: 50%; background: var(--tile-bg); }
+.ring { grid-area: ring; width: 2rem; height: 2rem; border-radius: 50%; background: conic-gradient(var(--arc) calc(var(--p, 0) * 1%), var(--line) 0); display: grid; place-items: center; }
+.ring::after { content: ''; width: 1.375rem; height: 1.375rem; border-radius: 50%; background: var(--tile-bg); }
 .tile-name { grid-area: name; font-weight: 600; font-size: var(--t-sm); overflow-wrap: anywhere; }
 .tile-state { grid-area: state; font-size: var(--t-xs); color: var(--muted); }
 .tile-time { grid-area: time; font-size: var(--t-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -154,4 +152,15 @@
 .queue-move:disabled { color: var(--line); cursor: default; }
 .queue-away svg { width: 1.125rem; height: 1.125rem; }
 .queue-move svg { width: 1.25rem; height: 1.25rem; }
-.turns-end { margin-top: var(--s2); }
+
+/* A day in progress on a wide screen: the page fits the window and only the rows scroll, so the clock and the closing
+   buttons stay in sight. Short windows (or a big text size) keep the normal page scroll. */
+@media (min-width: 56.25rem) and (min-height: 46rem) {
+  .page:has(> .layout[data-live='true'][data-mode='turns']) { display: flex; flex-direction: column; height: 100dvh; padding-bottom: var(--s4); }
+  .page > .layout[data-live='true'][data-mode='turns'] { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .layout[data-live='true'][data-mode='turns'] :is(.stage, .turns, .turns-live) { display: flex; flex-direction: column; min-height: 0; }
+  .layout[data-live='true'][data-mode='turns'] :is(.turns, .turns-live) { flex: 1; }
+  .layout[data-live='true'][data-mode='turns'] .turns-live > * { flex: none; }
+  .layout[data-live='true'][data-mode='turns'] .turns-live > .tiles { flex: 0 1 auto; min-height: 8rem; margin: -4px; padding: 4px; overflow-y: auto; overscroll-behavior: contain; } /* 4px: room for the focus outline; 8rem: two rows at least, with the cat on a low window */
+  .layout[data-live='true'][data-mode='turns'] .panel { position: static; max-height: 100%; margin: -4px; padding: 4px; overflow-y: auto; }
+}

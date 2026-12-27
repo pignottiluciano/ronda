@@ -1,6 +1,7 @@
 // The people box: badges around a text input. Add (Enter or a pasted list), edit a name in place, remove (× or
 // Backspace twice) and, with turns, mark someone as not here. app.ts owns the store; this module only asks for changes.
 import { MAX_PEOPLE, activeList, addPeople, removePerson, renamePerson, type ListStore, type Person } from '../lib/lists';
+import { confirmAction } from './confirm';
 import { $, t } from './dom';
 
 interface PeopleOptions {
@@ -120,11 +121,12 @@ export function createPeopleEditor(host: PeopleOptions) {
     });
   }
 
-  /** `fromInput`: removed with Backspace, so the focus stays in the input for the next one. */
-  function removeAt(id: string, fromInput = false) {
+  /** Asks first: adding the name again makes a new person, without the saved days. `fromInput`: removed with Backspace, so the focus stays in the input for the next one. */
+  async function removeAt(id: string, fromInput = false) {
     const index = people().findIndex((p) => p.id === id);
     const person = people()[index];
     if (!person) return;
+    if (!(await confirmAction({ title: t.personRemoveTitle(person.name), body: t.personRemoveBody, confirm: t.personRemoveConfirm }))) return;
     selectedId = null;
     host.commit(removePerson(host.store(), list().id, id));
     host.say(t.personRemoved(person.name));

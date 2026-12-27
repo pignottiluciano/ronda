@@ -30,6 +30,7 @@ export function createTiles() {
   const template = $<HTMLTemplateElement>('tile-template');
   let parts = new Map<string, TileParts>();
   let key = '';
+  let followed: string | null = null; // the active person last brought into sight
 
   // Names are set as text, never as HTML.
   function build(id: string, name: string): TileParts {
@@ -49,6 +50,7 @@ export function createTiles() {
       const next = line.map(({ id, name }) => `${id}\u0000${name}`).join('\u0001');
       if (next === key) return; // same people, order and names: the tick repaints them
       key = next;
+      followed = null;
       const focused = document.activeElement instanceof HTMLElement && list.contains(document.activeElement) ? document.activeElement : null;
       const focusedId = focused?.closest<HTMLElement>('.tile')?.dataset.id;
       const focusedAway = focused?.classList.contains('tile-away') ?? false;
@@ -74,6 +76,13 @@ export function createTiles() {
       if (view.active) tile.main.setAttribute('aria-current', 'true');
       else tile.main.removeAttribute('aria-current');
       tile.away.setAttribute('aria-label', view.awayLabel);
+    },
+
+    /** On wide screens the rows scroll on their own: brings whoever just got the floor into sight. Call it once the card is painted, since its height sets the list's. */
+    follow(id: string | null) {
+      if (id === followed || list.clientHeight === 0) return;
+      followed = id;
+      if (id && list.scrollHeight > list.clientHeight) parts.get(id)?.li.scrollIntoView({ block: 'nearest' });
     },
   };
 }

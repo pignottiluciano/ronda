@@ -1,4 +1,4 @@
-/* The draw: results, empty state, order and groups; the backup section. */
+/* The draw: results, empty state, order and groups. */
 
 /* ---------- Results ---------- */
 .results { min-width: 0; scroll-margin-top: var(--s4); }
@@ -10,18 +10,14 @@
 .results.is-stale .output { opacity: 0.45; }
 .status { margin-top: var(--s4); min-height: 1.5em; font-size: var(--t-sm); color: var(--muted); }
 
-/* Feedback that must be seen in every mode. In the draw mode the status line already shows it, so the toast is only announced. */
+/* Feedback that must be seen in every mode. In the draw mode the status line already shows the app's own messages (data-echo), so those are only announced; the backup's show here. */
 .toast { position: fixed; left: 50%; bottom: var(--s5); z-index: 20; transform: translateX(-50%); display: flex; align-items: center; gap: var(--s3); width: max-content; max-width: min(92vw, 30rem); padding: var(--s3) var(--s4); border-radius: var(--radius-sm); background: var(--ink); color: var(--bg); font-size: var(--t-sm); }
 .toast:has(.toast-undo) { padding-block: var(--s1); padding-right: var(--s1); }
 .toast-undo { flex: none; min-height: var(--tap); padding: 0 var(--s3); border: 0; border-radius: var(--radius-sm); background: transparent; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .toast-undo:hover { background: color-mix(in oklch, var(--bg) 15%, transparent); }
 .toast-undo:focus-visible { outline: 2px solid var(--bg); outline-offset: -4px; }
 .toast:empty { display: none; }
-.layout[data-mode='draw'] ~ .toast { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-/* ---------- Backup ---------- */
-.data { display: grid; gap: var(--s3); margin-top: var(--s8); padding-top: var(--s5); border-top: 1px solid var(--line); }
-.data h2 { font-size: var(--t-lg); }
+.layout[data-mode='draw'] ~ .toast[data-echo] { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .empty {
   display: grid;

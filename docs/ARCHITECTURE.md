@@ -13,7 +13,7 @@ src/
   pages/sw.js.ts         Serves the service worker as /sw.js, stamped with a build version
   layouts/Base.astro     Shared shell: head (theme and language before paint, SEO) and header with the settings menu (gear), given each page's path in both languages
   components/Home.astro  The app page; takes the language as a prop and puts the panels together
-  components/home/       One component per panel: ListPanel, DrawResults, TurnsPanel, RankingPanel, DataSection, Dialogs
+  components/home/       One component per panel: ListPanel, DrawResults, TurnsPanel, RankingPanel, Dialogs; DataSection is the backup section of the settings menu
   components/Docs.astro  The help page; its text is in components/docs/DocsEs.astro and DocsEn.astro
   components/Icon.astro  An app icon inside running text (help page)
   components/SettingSwitch.astro  One on/off row of the settings menu; home/ListSettings.astro is the menu's per-list section

@@ -19,11 +19,11 @@ import Icon from '../Icon.astro';
 
 <section id="listas" aria-labelledby="listas-h">
   <h2 id="listas-h">Listas</h2>
-  <p>Cada lista es una pestaña arriba, con su cantidad de personas. Tocá <b>+ Nueva lista</b> para sumar otra.</p>
+  <p>Cada lista es una pestaña arriba, con su cantidad de personas. Tocá <b>+ Nueva lista</b> para sumar otra (en el teléfono, con varias listas, queda solo <b>+</b>).</p>
   <ul>
     <li><strong>Agregar:</strong> escribí un nombre y apretá <kbd>Enter</kbd>. Si pegás varias líneas, se suma una persona por línea.</li>
     <li><strong>Editar un nombre:</strong> tocalo.</li>
-    <li><strong>Quitar:</strong> tocá <Icon name="x" label="quitar" /> en la persona, o apretá <kbd>Borrar</kbd> dos veces con el campo vacío.</li>
+    <li><strong>Quitar:</strong> tocá <Icon name="x" label="quitar" /> en la persona, o apretá <kbd>Borrar</kbd> dos veces con el campo vacío. Siempre pregunta antes. Si tenía días guardados, sale del ranking.</li>
     <li><strong>Renombrar o borrar la lista:</strong> <Icon name="pencil" label="lápiz" /> y <Icon name="trash" label="tacho" />, al lado del nombre.</li>
   </ul>
   <p class="doc-tip">Un nombre no se puede repetir en la misma lista. Entran hasta 200 personas.</p>
@@ -49,7 +49,8 @@ import Icon from '../Icon.astro';
     <li><strong>Fila de hoy</strong> (con <i>Como la lista</i>): muestra quién habla en qué puesto. Arrastrá desde <Icon name="grip" label="manija" /> o usá <Icon name="up" label="subir" /> <Icon name="down" label="bajar" /> para cambiar el orden.</li>
     <li><strong>No está:</strong> tocá <Icon name="away" label="no está" /> en la persona (en la lista o en la fila). Queda tachada y fuera de los turnos de hoy.</li>
   </ul>
-  <p>Cuando esté todo, tocá <b>Empezar turnos</b>.</p>
+  <p>Cuando esté todo, tocá <b>Empezar turnos</b>: arranca el reloj de la primera persona. Si fue sin querer, <b>Deshacer</b> vuelve atrás.</p>
+  <p class="doc-tip">En el teléfono, si la lista ya tiene personas, quedan plegadas en una línea. Tocá <b>Editar</b> para verlas.</p>
 </section>
 
 <section id="reunion" aria-labelledby="reunion-h">
@@ -57,7 +58,7 @@ import Icon from '../Icon.astro';
   <ul>
     <li><Icon name="play" label="empezar" tone="go" /> arranca el reloj de quien tiene la palabra y <Icon name="pause" label="pausar" /> lo pausa.</li>
     <li><b>Siguiente</b> le pasa la palabra a la próxima persona, con el reloj quieto hasta que toque <b>Empezar a hablar</b>.</li>
-    <li>¿Te equivocaste? Después de <b>Siguiente</b>, de tocar a alguien o de terminar el día aparece <b>Deshacer</b> por unos segundos: todo vuelve a como estaba.</li>
+    <li>¿Te equivocaste? Después de <b>Empezar turnos</b>, de <b>Siguiente</b>, de tocar a alguien o de terminar el día aparece <b>Deshacer</b> por unos segundos: todo vuelve a como estaba.</li>
     <li>Tocá a cualquier persona para darle la palabra en el momento.</li>
     <li>Si alguien se pasa, el reloj sigue en rojo con <strong>+m:ss</strong>. Nunca corta a nadie y no suena.</li>
     <li><b>Mostrar el gatito y la bomba</b>, en <b>Ajustes</b>, suma al lado del reloj un gatito que intenta desactivar una bomba y se pone más nervioso a medida que baja el tiempo. Si la persona termina a tiempo, <b>Siguiente</b> frena el reloj, el gatito corta el cable y recién después pasa la palabra (tocalo otra vez para saltearlo); si se pasa, la bomba explota y queda chamuscado. Es solo un chiste: no cambia el tiempo ni el ranking.</li>
@@ -67,6 +68,7 @@ import Icon from '../Icon.astro';
   <h3>Ventana flotante</h3>
   <p>En Chrome y Edge de computadora, <b>Flotar</b> deja el reloj en una ventanita encima de todo, para que puedas cambiar de pestaña o de app. Ahí no se ve el nombre de quien sigue, salvo que lo prendas en <b>Ajustes</b>.</p>
   <p>Al final, <b>Terminar y guardar el día</b> lo suma al ranking. <b>Descartar día</b> lo borra.</p>
+  <p>En pantallas grandes, el reloj y los botones quedan fijos y se desplaza solo la lista de personas.</p>
   <p class="doc-tip">La pantalla no se apaga mientras alguien habla. Si recargás la página, el reloj sigue bien. En el teléfono, mientras dura el día se ven el reloj y los turnos arriba de todo; las pestañas y los modos vuelven al terminar o descartar el día.</p>
 </section>
 
@@ -83,14 +85,14 @@ import Icon from '../Icon.astro';
 <section id="datos" aria-labelledby="datos-h">
   <h2 id="datos-h">Tus datos</h2>
   <p>Todo se guarda <strong>solo en este navegador</strong>. No se manda a ningún lado y no hay cuenta.</p>
-  <p>Para no perderlos o pasarlos a otro dispositivo, abajo de todo está <b>Copia de seguridad</b>: <b>Exportar</b> baja un archivo e <b>Importar</b> lo vuelve a cargar. Antes de importar te muestra qué va a cambiar y nunca borra listas.</p>
+  <p>Para no perderlos o pasarlos a otro dispositivo, en <b>Ajustes</b> está <b>Copia de seguridad</b>: <b>Exportar</b> baja un archivo e <b>Importar</b> lo vuelve a cargar. Antes de importar te muestra qué va a cambiar y nunca borra listas.</p>
   <p class="doc-tip">Si borrás los datos del navegador, se borran tus listas. Exportá una copia de vez en cuando.</p>
 </section>
 
 <section id="mas" aria-labelledby="mas-h">
   <h2 id="mas-h">Más</h2>
   <ul>
-    <li><strong>Ajustes:</strong> el engranaje de arriba a la derecha. <b>Esta lista</b> (solo si tiene turnos): <b>Mostrar quién sigue en el flotante</b> (solo si tu navegador puede flotar), <b>Mostrar quién sigue en la página</b> y <b>Abrir el orden sorteado para revisarlo</b>; todo apagado por defecto, y cada lista guarda los suyos. Los dos últimos solo se usan con orden sorteado. <b>General</b>: <b>Mantener la pantalla encendida</b> (mientras alguien habla), <b>Mostrar el gatito y la bomba</b> (apagado por defecto), tema y idioma. Los cambios se aplican al instante.</li>
+    <li><strong>Ajustes:</strong> el engranaje de arriba a la derecha. <b>Esta lista</b> (solo si tiene turnos): <b>Mostrar quién sigue en el flotante</b> (solo si tu navegador puede flotar), <b>Mostrar quién sigue en la página</b> y <b>Abrir el orden sorteado para revisarlo</b>; todo apagado por defecto, y cada lista guarda los suyos. Los dos últimos solo se usan con orden sorteado. <b>General</b>: <b>Mantener la pantalla encendida</b> (mientras alguien habla), <b>Mostrar el gatito y la bomba</b> (apagado por defecto), tema e idioma. Los cambios se aplican al instante. <b>Copia de seguridad</b>: exportar e importar tus listas.</li>
     <li><strong>Tema:</strong> sistema, claro u oscuro, en <b>Ajustes</b>.</li>
     <li><strong>Idioma:</strong> ES o EN, en <b>Ajustes</b>.</li>
     <li><strong>Instalar:</strong> desde el menú del navegador ("Agregar a pantalla de inicio" o "Instalar app"). Después de la primera visita funciona sin conexión.</li>

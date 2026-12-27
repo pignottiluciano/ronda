@@ -11,10 +11,7 @@ const { t } = Astro.props;
 ---
 
 <section id="turns" class="turns turns-only" aria-labelledby="turns-title">
-  <div class="results-head">
-    <h2 id="turns-title" class="sr-only">{t.turnsTitle}</h2>
-    <span id="turns-total" class="count" hidden></span>
-  </div>
+  <h2 id="turns-title" class="sr-only">{t.turnsTitle}</h2>
 
   <div id="turns-setup" class="turns-setup">
     <div class="field">
@@ -45,7 +42,7 @@ const { t } = Astro.props;
       </details>
     </div>
     <p id="turns-days" class="hint" hidden></p>
-    <p class="hint"><span id="order-hint">{t.turnsHintDraw}</span> {t.turnsStartHint}</p>
+    <p class="hint"><span id="order-hint">{t.turnsHintDraw}</span> <span id="start-hint">{t.turnsStartHint}</span></p>
     <div class="actions">
       <button type="button" id="turns-redraw" class="btn btn-ghost" hidden>{t.turnsRedraw}</button>
       <button type="button" id="turns-start" class="btn btn-primary">{t.turnsStart}</button>
